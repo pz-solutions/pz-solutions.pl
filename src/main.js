@@ -19,13 +19,17 @@ const poses = {
 }
 const layers = Object.entries(poses).map(([name, pose]) => [document.querySelector(`[data-layer="${name}"]`), pose])
 
-/** Scroll progress through the page as a fractional step index. */
-function progress() {
-  const index = Math.max(0, steps.findLastIndex((step) => step.offsetTop <= scrollY + 1))
-  const next = steps[index + 1]
-  if (!next) return index
-  const from = steps[index].offsetTop
-  return index + Math.min(1, (scrollY - from) / (next.offsetTop - from))
+const top = (step) => step.getBoundingClientRect().top + scrollY
+
+/** The step under the middle of the screen, and how far the page has scrolled from it towards the next one. */
+function locate() {
+  const y = Math.max(0, scrollY)
+  const tops = steps.map(top)
+  const current = Math.max(0, tops.findLastIndex((start) => start <= y + innerHeight / 2))
+  const from = Math.max(0, tops.findLastIndex((start) => start <= y + 1))
+  const next = tops[from + 1]
+  const position = next === undefined ? from : from + Math.min(1, (y - tops[from]) / (next - tops[from]))
+  return { current, position }
 }
 
 function poseModel(position) {
@@ -41,6 +45,9 @@ function poseModel(position) {
 
 /** Points a pager button at a neighbouring step, or switches it off at either end of the page. */
 function aim(button, target) {
+  // A button that switches itself off would drop the keyboard focus; hand it to its neighbour.
+  if (!target && document.activeElement === button)
+    pager(button.dataset.pager === 'next' ? 'previous' : 'next').focus()
   button.disabled = !target
   button.value = target?.id ?? ''
   button.setAttribute('aria-label', target ? `${button.dataset.label}: ${target.dataset.stage}` : button.dataset.label)
@@ -57,7 +64,6 @@ function show(index) {
   beats.forEach((beat, i) => {
     beat.className = i === index ? 'on' : Math.abs(i - index) === 1 ? 'near' : ''
   })
-  readout('index').textContent = 'PZ — ' + pad(index)
   readout('stage').textContent = step.dataset.stage
   readout('count').textContent = `${pad(index + 1)} / ${pad(steps.length)}`
   aim(pager('previous'), steps[index - 1])
@@ -69,9 +75,9 @@ function show(index) {
 let queued = false
 function update() {
   queued = false
-  const position = progress()
-  show(Math.round(position))
-  poseModel(reducedMotion.matches ? Math.round(position) : position)
+  const { current, position } = locate()
+  show(current)
+  poseModel(reducedMotion.matches ? current : position)
 }
 function schedule() {
   if (queued) return
@@ -87,7 +93,11 @@ update()
 
 document.addEventListener('click', (event) => {
   const turn = event.target.closest('[data-pager]')
-  if (turn) location.hash = turn.value
+  if (turn) {
+    // Not location.hash: assigning the hash it already has would not scroll.
+    document.getElementById(turn.value).scrollIntoView()
+    history.replaceState(null, '', '#' + turn.value)
+  }
   const tracked = event.target.closest('[data-track]')
   if (tracked) capture(tracked.dataset.track + '_click')
 })

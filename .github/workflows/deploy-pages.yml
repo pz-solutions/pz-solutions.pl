@@ -47,7 +47,9 @@ jobs:
           npm run build
           test -f dist/index.html
           test -f dist/en/index.html
-          test "$(wc -c < 'dist/rust-host=rustdesk.pz-solutions.pl,key=qjXWMHcslwAjzYqSQgZuFiTg3fEM8WxyOCxI25WzreQ=.exe')" -gt 1000000 || { echo 'Git LFS files were not downloaded'; exit 1; }
+          for installer in 'rust-host=rustdesk.pz-solutions.pl,key=qjXWMHcslwAjzYqSQgZuFiTg3fEM8WxyOCxI25WzreQ=.exe' 'rustdesk-host=rustdesk.zabowka.pl,key=6C2wKELrJkSLwKHQSu9YVS1jN24LsU1lgH6gc4lfzrg=,.exe'; do
+            test "$(wc -c < "dist/$installer")" -gt 1000000 || { echo "Git LFS file was not downloaded: $installer"; exit 1; }
+          done
 
       - name: Deploy production
         env:

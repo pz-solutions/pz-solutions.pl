@@ -53,7 +53,9 @@ if (POSTHOG_KEY) {
   const host = new URL(POSTHOG_HOST)
   if (host.protocol !== 'https:' || !POSTHOG_KEY.startsWith('phc_'))
     throw Error('Expected a public PostHog project token and an HTTPS endpoint')
-  analytics = { key: POSTHOG_KEY, host: host.origin, origin: company.origin }
+  // Cloudflare Pages also serves the site on www.
+  const origins = [company.origin, company.origin.replace('//', '//www.')]
+  analytics = { key: POSTHOG_KEY, host: host.origin, origins }
 }
 
 const css = (await transform(fonts + read('src/style.css'), { loader: 'css', minify: true })).code
@@ -67,10 +69,12 @@ const bundle = await build({
   define: { ANALYTICS: JSON.stringify(analytics) },
 })
 const js = bundle.outputFiles[0].text
+// Inline, the logo is decoration inside a labelled link and takes its size from CSS.
+const viewBox = read('src/brand/logo.svg').match(/<svg[^>]* viewBox="([^"]+)"/)?.[1]
+if (!viewBox) throw Error('src/brand/logo.svg needs a viewBox')
 const logo = read('src/brand/logo.svg')
   .trim()
-  .replace(' role="img" aria-label="PZ Solutions"', ' aria-hidden="true" focusable="false"')
-  .replace(/ width="[\d.]+" height="100"/, '')
+  .replace(/^<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false">`)
 const assets = {
   css: '/static/' + fingerprint(css) + '.css',
   js: '/static/' + fingerprint(js) + '.js',
@@ -91,7 +95,7 @@ for (const [copy, other] of [
   [en, pl],
 ]) {
   // Polish needs the extended subset for the first paint; English only meets it in the founder's name.
-  const preload = [fontUrls['Outfit latin'], fontUrls['DM Sans latin']]
+  const preload = [fontUrls['Outfit latin'], fontUrls['DM Sans latin'], fontUrls['IBM Plex Mono latin']]
   if (copy.lang === 'pl') preload.push(fontUrls['Outfit latin-ext'], fontUrls['DM Sans latin-ext'])
   write((copy.path + 'index.html').slice(1), page(copy, other, { ...assets, preload }))
 }

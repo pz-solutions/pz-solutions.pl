@@ -27,6 +27,7 @@ Nie zapisuj tokenu w repo ani w komendzie przekazywanej jako argument. Użyj Inf
 ```bash
 git lfs pull
 npm ci
+npx playwright install chromium
 npm test
 npm run build
 ```
@@ -43,19 +44,19 @@ npx --yes wrangler@4.151.1 pages deploy dist \
 
 Wrangler przesyła już zbudowane pliki. Nie buduje strony za Ciebie. `main` wskazuje produkcję projektu Pages, niezależnie od nazwy lokalnej gałęzi Git. Próbne wdrożenie wykonaj z inną nazwą `--branch`, np. `migration-check`; nie zmieni ono produkcyjnej domeny.
 
-Na OMF istnieje także helper w worktree repo `infra`, który sam pobiera token z Infisical:
+Na Lemmingu (dawniej OMF) istnieje także helper w worktree repo `infra`, który sam pobiera token z Infisical:
 
 ```bash
 /home/wooboo/Work/infra/scripts/deploy-pz-pages.sh /absolutna/sciezka/do/repo/dist
 ```
 
-Helper jest utrzymywany w głównym checkoutcie repo `infra` na OMF. Na innych komputerach używaj powyższego polecenia Wrangler z bezpiecznie dostarczonymi zmiennymi.
+Helper jest utrzymywany w głównym checkoutcie repo `infra` na Lemmingu. Na innych komputerach używaj powyższego polecenia Wrangler z bezpiecznie dostarczonymi zmiennymi.
 
 ## GitHub Actions
 
 Workflow [deploy-pages.yml](.github/workflows/deploy-pages.yml) publikuje produkcję po pushu do `main`. Można go również uruchomić przez Actions → Deploy to Cloudflare Pages → Run workflow, wybierając `main`; inne gałęzie pomijają deployment.
 
-Workflow używa Node.js 24, pobiera pliki Git LFS, instaluje zależności przez `npm ci`, uruchamia `npm test`, buduje stronę z produkcyjnym kluczem analityki, sprawdza `dist/index.html`, `dist/en/index.html` i rozmiar instalatora, a następnie wysyła `dist` przez Wrangler 4.151.1 do projektu `pz-solutions`, gałęzi Pages `main`. Uruchomienia produkcyjne nie przerywają trwającej publikacji. Token Cloudflare jest dostępny tylko w kroku deploymentu. Pull requesty sprawdza osobny workflow [test.yml](.github/workflows/test.yml), który niczego nie publikuje.
+Workflow używa Node.js 24, pobiera pliki Git LFS, instaluje zależności przez `npm ci`, uruchamia `npm test`, buduje stronę z produkcyjnym kluczem analityki, sprawdza `dist/index.html`, `dist/en/index.html` i rozmiar obu instalatorów, a następnie wysyła `dist` przez Wrangler 4.151.1 do projektu `pz-solutions`, gałęzi Pages `main`. Uruchomienia produkcyjne nie przerywają trwającej publikacji. Token Cloudflare jest dostępny tylko w kroku deploymentu. Pull requesty sprawdza osobny workflow [test.yml](.github/workflows/test.yml), który niczego nie publikuje.
 
 W Settings → Secrets and variables → Actions są skonfigurowane:
 

@@ -7,6 +7,7 @@ export default {
   ui: {
     skip: 'Przejdź do treści',
     home: 'PZ Solutions, początek strony',
+    locale: 'pl_PL',
     menu: 'Główne menu',
     services: 'Usługi',
     founder: 'O założycielu',
@@ -24,7 +25,7 @@ export default {
   intro: {
     id: 'start',
     stage: 'Start',
-    eyebrow: 'PZ Solutions / IT',
+    eyebrow: 'Oprogramowanie i doradztwo IT',
     title: ['IT warstwa', 'po warstwie.'],
     body: 'Aplikacja, zespół, automatyzacja czy infrastruktura? Wybierz obszar, w którym potrzebujesz wsparcia.',
     action: 'Poznaj ofertę',
@@ -40,18 +41,17 @@ export default {
       id: 'zespol',
       stage: 'Prowadzenie projektu',
       title: 'Zespół',
-      body: 'Gdy priorytety się zmieniają, łatwo stracić z oczu cel wydania. Piotr pomoże ustalić zakres, podzielić pracę i poprowadzi zespół w Scrumie.',
+      body: 'Gdy priorytety się zmieniają, łatwo stracić z oczu cel wydania. Piotr pomoże ustalić zakres i podzielić pracę, a potem poprowadzi zespół w Scrumie.',
     },
     {
       id: 'automatyzacja',
       stage: 'Optymalizacja i automatyzacja',
-      label: 'Automatyzacja',
-      title: 'Procesy',
+      title: 'Automatyzacja',
       body: 'Piotr upraszcza obieg dokumentów i automatyzuje wymianę danych między systemami. Pomaga zespołom częściej wydawać oprogramowanie dzięki automatycznym testom i wdrożeniom (CI/CD).',
     },
     {
       id: 'infrastruktura',
-      stage: 'Infrastruktura',
+      stage: 'Utrzymanie systemów',
       title: 'Infrastruktura',
       body: 'Aplikacja już działa. Co dalej? Piotr projektuje rozproszoną infrastrukturę, zarządza nią i administruje systemami, od których zależy codzienna praca firmy.',
     },

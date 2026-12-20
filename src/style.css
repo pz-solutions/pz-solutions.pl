@@ -5,6 +5,8 @@
   --tint: #d9ebe3;
   --line: #b5cdc3;
   --accent: #007c70;
+  --accent-ink: #006f64; /* the accent for small text: 4.9:1 even on the tinted side of the page */
+  --edge: #587d72; /* control outlines: 3:1 on white and on the tint */
   --bright: #00ad8c;
   --lean: 17.2deg; /* the slope of the bars in the logo */
   --page: linear-gradient(90deg, var(--paper) 50%, var(--tint));
@@ -24,6 +26,8 @@
 html {
   scroll-behavior: smooth;
   scroll-snap-type: y proximity;
+  /* Keeps focused and targeted content clear of the fixed header, bar and model panel. */
+  scroll-padding-block: var(--top) calc(var(--panel, 0px) + var(--bar));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -47,6 +51,10 @@ body::before {
 
 [hidden] {
   display: none !important;
+}
+
+:root:has(.bar[hidden]) {
+  --bar: 0px;
 }
 
 a {
@@ -109,8 +117,7 @@ a {
   gap: 1rem;
   height: var(--top);
   padding: 0 var(--gutter);
-  /* Opaque behind the logo, where the copy scrolls underneath; clear over the model. */
-  background: linear-gradient(90deg, var(--paper) 46%, transparent 54%);
+  background: var(--page);
 }
 
 .top::after,
@@ -152,7 +159,7 @@ a {
 }
 
 .top nav a:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .top .language {
@@ -236,12 +243,12 @@ a {
   gap: 0.6em;
   min-height: 2.25rem;
   padding: 0 0.95em 0 0.75em;
-  border: 1px solid #8fb3a6;
+  border: 1px solid var(--edge);
   border-radius: 2em;
   color: #1f5248;
   background: #fff;
   box-shadow: 0 3px 8px #2a65550f;
-  font: 0.84em var(--mono);
+  font: max(0.75rem, 0.84em) var(--mono);
   letter-spacing: -0.045em;
   white-space: nowrap;
   pointer-events: auto;
@@ -298,6 +305,8 @@ main:focus {
   min-height: 100vh;
   min-height: 100lvh;
   padding: calc(var(--top) + 1rem) 0 calc(var(--bar) + 1rem);
+  /* Cancels the page's scroll padding, so a step still snaps with its top edge at the top of the screen. */
+  scroll-margin-top: calc(-1 * var(--top));
   scroll-snap-align: start;
 }
 
@@ -306,10 +315,11 @@ main:focus {
   align-items: center;
   gap: 0.9em;
   margin: 0 0 3.1vh;
-  color: var(--accent);
-  font: 400 max(0.75rem, 0.86em) / 1.4 var(--mono);
+  color: var(--accent-ink);
+  font: 400 max(0.75rem, 0.86 * var(--ui)) / 1.4 var(--mono);
   letter-spacing: 0.065em;
   text-transform: uppercase;
+  text-wrap: wrap;
 }
 
 .eyebrow::before {
@@ -320,6 +330,10 @@ main:focus {
   border-radius: 1em;
   background: var(--accent);
   rotate: var(--lean);
+}
+
+.count {
+  margin-right: 0.08em;
 }
 
 h1,
@@ -340,13 +354,17 @@ h1 em {
   display: block;
 }
 
+h2 em {
+  white-space: nowrap;
+}
+
 :is(h1, h2) :is(em, .count) {
   color: var(--accent);
   font-style: normal;
 }
 
 .lead {
-  max-width: min(34vw, 31em);
+  max-width: min(36vw, 31em);
   margin: 3.8vh 0 0;
   color: var(--muted);
   font: 400 clamp(1rem, 0.62rem + 0.95vw, 1.5rem) / 1.47 'DM Sans', system-ui, sans-serif;
@@ -386,7 +404,7 @@ h1 em {
 .more {
   gap: 0.6em;
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 0.35em;
 }
 
@@ -418,7 +436,7 @@ address a {
   gap: 1rem;
   height: var(--bar);
   padding: 0 var(--gutter);
-  background: linear-gradient(90deg, var(--paper) 46%, transparent 54%);
+  background: var(--page);
 }
 
 .readout,
@@ -426,7 +444,7 @@ address a {
   display: flex;
   align-items: center;
   margin: 0;
-  font: 400 max(0.6875rem, 0.86em) / 1.4 var(--mono);
+  font: 400 max(0.75rem, 0.86em) / 1.4 var(--mono);
   letter-spacing: 0.065em;
   text-transform: uppercase;
 }
@@ -434,10 +452,6 @@ address a {
 .readout {
   gap: 1.2em;
   min-width: 0;
-}
-
-[data-readout='index'] {
-  white-space: nowrap;
 }
 
 .beat {
@@ -469,7 +483,7 @@ address a {
 
 .beat .on {
   height: 1.7em;
-  background: var(--bright);
+  background: var(--accent);
   opacity: 1;
 }
 
@@ -489,7 +503,7 @@ address a {
   place-items: center;
   width: max(2.75rem, 3.1em);
   height: max(2.75rem, 3.1em);
-  border: 1px solid #6f8f85;
+  border: 1px solid var(--edge);
   border-radius: 50%;
 }
 
@@ -504,20 +518,51 @@ address a {
   cursor: default;
 }
 
+/* Short landscape screens keep the two columns with tighter spacing; a step may be taller than the screen. */
+
+@media (max-height: 30rem) {
+  :root {
+    --top: 3.25rem;
+    --bar: 3rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.6rem;
+  }
+
+  h1,
+  h2 {
+    font-size: clamp(1.75rem, min(6vw, 10.5vh), 3rem);
+  }
+
+  .lead {
+    max-width: min(40vw, 31em);
+    margin-top: 0.8rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+  }
+
+  address {
+    margin-top: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .button {
+    padding-block: 0.6em;
+  }
+}
+
 /* Narrow and portrait screens: copy on top, the model in an opaque panel below it */
 
-@media (max-aspect-ratio: 11/10) {
+@media (max-aspect-ratio: 11/10), (max-width: 40rem) {
   :root {
     --gutter: 6vw;
     --top: clamp(3.4rem, 10vh, 5.9rem);
     --bar: clamp(3.4rem, 9vh, 5rem);
     --panel: 44svh;
     --ui: clamp(0.8125rem, 3.2vw, 1rem);
-  }
-
-  .top,
-  .bar {
-    background: var(--page);
   }
 
   .top nav {
@@ -546,6 +591,8 @@ address a {
     inset: auto 0 var(--bar);
     z-index: 2;
     height: var(--panel);
+    /* Solid to the pointer too: links scrolled underneath must not be tappable through it. */
+    pointer-events: auto;
     background: var(--page);
     mask-image: linear-gradient(transparent, #000 2.2rem);
   }
@@ -586,15 +633,15 @@ address a {
   .lead {
     max-width: 31em;
     margin-top: 1.9vh;
-    font-size: clamp(1rem, min(3.9vw, 2.4vh), 1.25rem);
+    font-size: clamp(1.0625rem, 3.9vw, 1.25rem);
   }
 
   .actions {
     margin-top: 3vh;
   }
 
-  /* The pager already leads to the next step. */
-  .actions.next {
+  /* The pager already leads to the next step. Without JavaScript there is no pager, so the link stays. */
+  :root:has(.bar:not([hidden])) .actions.next {
     display: none;
   }
 
@@ -605,7 +652,6 @@ address a {
 
   .readout {
     gap: 0.65em;
-    font-size: max(0.6875rem, 0.73em);
     letter-spacing: 0;
   }
 
@@ -627,9 +673,50 @@ address a {
 }
 
 @media (max-width: 30rem) {
-  [data-readout='index'],
   .top .pill .icon {
     display: none;
+  }
+}
+
+/* Smaller phones give the copy more of the screen. */
+@media (max-aspect-ratio: 11/10) and (max-height: 44rem) {
+  :root {
+    --panel: 36svh;
+  }
+
+  /* The service links sit closer together around the smaller model. */
+  .layers a {
+    min-height: 1.75rem;
+  }
+}
+
+/* Too little room for both copy and model, as on a phone held sideways or at 400% zoom:
+   the model steps aside and the header scrolls away with the page. */
+@media (max-width: 40rem) and (max-height: 30rem) {
+  :root {
+    --panel: 0px;
+    --top: 0px;
+  }
+
+  .stage {
+    display: none;
+  }
+
+  .top {
+    position: absolute;
+    height: 3.25rem;
+  }
+
+  .step {
+    padding-top: 4.5rem;
+  }
+
+  .lead {
+    max-width: 31em;
+  }
+
+  :root:has(.bar:not([hidden])) .actions.next {
+    display: flex;
   }
 }
 

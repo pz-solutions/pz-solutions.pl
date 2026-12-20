@@ -19,20 +19,20 @@ Serve `dist/` from the root of a static host. `npm test` rebuilds `dist/` with a
 
 ## How it works
 
-- `src/content/pl.mjs` and `src/content/en.mjs` hold all text. `src/company.mjs` holds the facts both languages share: address, tax ID, email.
+- `src/content/pl.mjs` and `src/content/en.mjs` hold all text. `src/company.mjs` holds the facts both languages and the structured data share, such as the email and tax ID. The address as printed on the page is written per language in the content files.
 - `src/page.mjs` renders complete HTML for each language, including metadata, `hreflang` links, structured data, `sitemap.xml` and the 404 page. All content is in the HTML; the page reads and navigates without JavaScript.
-- `src/model.mjs` draws the model as inline SVG. `src/main.js` moves its layers with the scroll position, marks the current step in the service links and the footer bar, and keeps the language switch on the same step. With reduced motion the layers change per step instead of following the scroll.
+- `src/model.mjs` draws the model as inline SVG. `src/main.js` moves its layers with the scroll position, marks the current step in the service links and the footer bar, and keeps the language switch on the same step. With reduced motion the layers change per step instead of following the scroll. On screens too small for both, the copy stays and the model steps aside.
 - `scripts/build.mjs` bundles and fingerprints CSS, JavaScript and fonts into `dist/static/`, and writes the security and caching headers for Cloudflare Pages from `scripts/headers.txt`.
-- `scripts/images.mjs` (`npm run images`) regenerates the committed social preview and icons in `public/` from the logo in `src/brand/`. Run it after changing the logo, palette or headline.
+- `scripts/images.mjs` (`npm run images`) regenerates the committed social previews (one per language) and icons in `public/` from the logo in `src/brand/`. Run it after changing the logo, palette or headline.
 - `public/` is copied to the site root as is. It includes two remote-support installers stored in Git LFS; their URLs are in use and must not change.
 
 ## Tests
 
-`npm test` validates the HTML, then opens the built pages in Chromium at five screen sizes in both languages. It checks metadata and structured data, navigation by service links, pager and keyboard, layout at every step, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
+`npm test` validates the HTML, then opens the built pages in Chromium in both languages. It opens them at eight screen sizes, including the desktop at 200% and 400% zoom. It checks metadata and structured data, navigation by service links and pager, layout at every step, that no focused control is covered by the fixed header, bar or model, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
 
 ## Analytics
 
-Analytics are optional. With `POSTHOG_KEY` set to the project's public client token at build time (in an ignored `.env.local` or the CI environment), the production domain reports page views and clicks on the email, CV and language links to PostHog. `POSTHOG_HOST` overrides the default EU ingestion host. A random identifier lasts for one page load. The site uses no cookies, persistent identifiers or session recordings, and respects Do Not Track and Global Privacy Control.
+Analytics are optional. With `POSTHOG_KEY` set to the project's public client token at build time (in an ignored `.env.local` or the CI environment), the production domain (with or without `www`) reports page views and clicks on the email, CV and language links to PostHog. `POSTHOG_HOST` overrides the default EU ingestion host. A random identifier lasts for one page load. The site uses no cookies, persistent identifiers or session recordings, and respects Do Not Track and Global Privacy Control.
 
 ## Deployment
 

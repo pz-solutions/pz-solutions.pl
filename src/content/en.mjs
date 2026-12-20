@@ -7,6 +7,7 @@ export default {
   ui: {
     skip: 'Skip to content',
     home: 'PZ Solutions, top of the page',
+    locale: 'en_US',
     menu: 'Main menu',
     services: 'Services',
     founder: 'Founder',
@@ -24,7 +25,7 @@ export default {
   intro: {
     id: 'home',
     stage: 'Home',
-    eyebrow: 'PZ Solutions / IT',
+    eyebrow: 'Software and IT consulting',
     title: ['IT, layer', 'by layer.'],
     body: 'Software, team leadership, automation or infrastructure? Choose where you need support.',
     action: 'Explore services',
@@ -45,13 +46,12 @@ export default {
     {
       id: 'automation',
       stage: 'Process optimization and automation',
-      label: 'Automation',
-      title: 'Workflows',
+      title: 'Automation',
       body: 'Piotr simplifies document approvals and automates data exchange between business systems. He streamlines software delivery by automating tests and deployments with CI/CD pipelines.',
     },
     {
       id: 'infrastructure',
-      stage: 'Infrastructure',
+      stage: 'Systems and operations',
       title: 'Infrastructure',
       body: 'Your application is live. What comes next? Piotr designs and manages distributed infrastructure and administers the systems that keep your business running.',
     },

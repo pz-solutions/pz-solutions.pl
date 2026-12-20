@@ -1,7 +1,7 @@
 // One random id per page load. No cookies, persistent storage, recordings or automatic capture.
 const enabled =
   ANALYTICS &&
-  location.origin === ANALYTICS.origin &&
+  ANALYTICS.origins.includes(location.origin) &&
   navigator.doNotTrack !== '1' &&
   !navigator.globalPrivacyControl &&
   crypto.randomUUID

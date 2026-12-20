@@ -3,6 +3,7 @@
 import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 import pl from '../src/content/pl.mjs'
+import en from '../src/content/en.mjs'
 import { model } from '../src/model.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
@@ -28,8 +29,9 @@ async function render(file, width, height, html, omitBackground = false) {
   return png
 }
 
-await render(
-  'public/og.png',
+for (const copy of [pl, en])
+  await render(
+  `public/og-${copy.lang}.png`,
   1200,
   630,
   `<style>
@@ -40,7 +42,7 @@ h1 em{display:block;color:#007c70;font-style:normal}
 p{margin-top:34px;font-size:27px;font-weight:450;color:#3d554e;letter-spacing:-.01em}
 .model{width:520px;margin-left:-60px;overflow:visible}
 </style>
-<div><div class="logo">${logo}</div><h1>${pl.intro.title[0]} <em>${pl.intro.title[1]}</em></h1><p>${pl.services.map((service) => service.label ?? service.title).join(' · ')}</p></div>
+<div><div class="logo">${logo}</div><h1>${copy.intro.title[0]} <em>${copy.intro.title[1]}</em></h1><p>${copy.services.map((service) => service.title).join(' · ')}</p></div>
 ${model}`,
 )
 
@@ -62,4 +64,4 @@ header.writeUInt32LE(22, 18) // image data offset
 writeFileSync('public/favicon.ico', Buffer.concat([header, small]))
 
 await browser.close()
-console.log('Wrote public/og.png, public/apple-touch-icon.png and public/favicon.ico')
+console.log('Wrote the social previews and icons to public/')
