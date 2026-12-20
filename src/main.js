@@ -21,11 +21,21 @@ const layers = Object.entries(poses).map(([name, pose]) => [document.querySelect
 
 const top = (step) => step.getBoundingClientRect().top + scrollY
 
-/** The step under the middle of the screen, and how far the page has scrolled from it towards the next one. */
+const header = document.querySelector('.top')
+const stage = document.querySelector('.stage')
+
+/** The middle of the room left for copy: under the header, above the bar and, on phones, the model panel. */
+function middle() {
+  const panel = stage.getBoundingClientRect()
+  const floor = panel.height && panel.height < innerHeight ? panel.top : bar.getBoundingClientRect().top || innerHeight
+  return (Math.max(0, header.getBoundingClientRect().bottom) + floor) / 2
+}
+
+/** The step under the middle of the reading room, and how far the page has scrolled from it towards the next one. */
 function locate() {
   const y = Math.max(0, scrollY)
   const tops = steps.map(top)
-  const current = Math.max(0, tops.findLastIndex((start) => start <= y + innerHeight / 2))
+  const current = Math.max(0, tops.findLastIndex((start) => start <= y + middle()))
   const from = Math.max(0, tops.findLastIndex((start) => start <= y + 1))
   const next = tops[from + 1]
   const position = next === undefined ? from : from + Math.min(1, (y - tops[from]) / (next - tops[from]))

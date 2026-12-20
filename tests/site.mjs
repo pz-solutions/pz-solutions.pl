@@ -110,6 +110,9 @@ for (const [copy, other] of [
       await page.locator('h1').evaluate((h1) => h1.textContent.replace(/\s+/g, ' ')),
       `${copy.intro.eyebrow}: ${copy.intro.title.join(' ')}`,
     )
+    // ... and as assistive technology hears it
+    const heard = (await page.locator('main').ariaSnapshot()).toLowerCase()
+    assert(heard.includes(`${copy.intro.eyebrow}: ${copy.intro.title[0]}`.toLowerCase()), 'h1 accessible name: ' + heard.split('\n')[0])
     assert.deepEqual(
       await page.evaluate(() =>
         ['previous', 'next'].map((name) => getComputedStyle(document.querySelector(`[data-pager=${name}] svg`)).rotate),
@@ -262,25 +265,34 @@ for (const [copy, other] of [
     await close()
   }
 
-  // Page Down on a short screen, where steps are taller than the screen: each press moves by less than
-  // the room between header and bar, so no line is skipped
-  {
-    const { page, close } = await open(copy.path, { viewport: { width: 740, height: 360 } })
-    const room = await page.evaluate(
-      () => document.querySelector('.bar').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom,
-    )
+  // Page Down: each press moves by less than the room left for copy, so no line is skipped,
+  // and every rest shows some copy
+  for (const [width, height] of [[1280, 790], [740, 360], [768, 1024], [390, 824]]) {
+    const { page, close } = await open(copy.path, { viewport: { width, height } })
     const line = await page.locator('.lead').first().evaluate((lead) => parseFloat(getComputedStyle(lead).lineHeight))
     // The page takes the keys once it has painted
     await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))))
     let from = 0
-    for (let press = 0; press < 4; press++) {
+    for (let press = 0; press < 30; press++) {
       await page.keyboard.press('PageDown')
-      await page.waitForFunction((from) => scrollY > from, from)
+      const moved = await page.waitForFunction((from) => scrollY > from, from, { timeout: 1000 }).catch(() => null)
+      if (!moved) break
       await page.waitForTimeout(150)
-      const to = await page.evaluate(() => scrollY)
-      assert(to - from <= room - line, `${copy.lang} Page Down moves ${to - from} px with ${room} px in view`)
+      const { to, room, copyInView } = await page.evaluate(() => {
+        const stage = document.querySelector('.stage').getBoundingClientRect()
+        const ceiling = Math.max(0, document.querySelector('.top').getBoundingClientRect().bottom)
+        const floor = stage.height && stage.height < innerHeight ? stage.top : document.querySelector('.bar').getBoundingClientRect().top
+        const copyInView = [...document.querySelectorAll('.step :is(h1, h2, .lead, .actions, address)')].some((element) => {
+          const rect = element.getBoundingClientRect()
+          return rect.height && rect.bottom > ceiling + 8 && rect.top < floor - 8
+        })
+        return { to: scrollY, room: floor - ceiling, copyInView }
+      })
+      assert(to - from <= room - line, `${copy.lang} ${width}×${height} Page Down moves ${to - from} px with ${room} px in view`)
+      assert(copyInView, `${copy.lang} ${width}×${height} Page Down rests on an empty screen at ${to}`)
       from = to
     }
+    assert(from > 2 * height, `${copy.lang} ${width}×${height} Page Down reaches the end`)
     await close()
   }
 

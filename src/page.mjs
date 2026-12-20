@@ -83,7 +83,7 @@ ${html}
 </section>`
 // The eyebrow is part of the heading, so each heading names its subject in full; read aloud, a colon sets it apart.
 const heading = (level, id, eyebrow, html) =>
-  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow">${escape(eyebrow)}<span class="unseen">: </span></span>` : ''}${html}</h${level}>`
+  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow"><span>${escape(eyebrow)}<span class="colon">: </span></span></span>` : ''}${html}</h${level}>`
 const onward = (target, label, extra = '') =>
   `<p class="actions${extra}"><a class="button" href="#${target.id}">${escape(label)}${icon('down')}</a></p>`
 

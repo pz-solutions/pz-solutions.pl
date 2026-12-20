@@ -24,6 +24,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Page Down, Space and focus keep clear of the fixed header, bar and model panel. */
+  scroll-padding-block: var(--top) calc(var(--panel, 0px) + var(--bar));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -101,6 +103,11 @@ a {
 
 .icon-up {
   rotate: -90deg;
+}
+
+/* The colon that follows an eyebrow when a heading is read aloud: inline, so no space is read before it. */
+.colon {
+  font-size: 0;
 }
 
 /* Header */
@@ -300,11 +307,6 @@ main:focus {
   outline: none;
 }
 
-/* A link that takes focus scrolls clear of the fixed header, bar and model panel. */
-main a {
-  scroll-margin-block: calc(var(--top) + 0.5rem) calc(var(--panel, 0px) + var(--bar) + 0.5rem);
-}
-
 .step {
   display: flex;
   flex-direction: column;
@@ -312,6 +314,8 @@ main a {
   min-height: 100vh;
   min-height: 100lvh;
   padding: calc(var(--top) + 1rem) 0 calc(var(--bar) + 1rem);
+  /* Cancels the page's scroll padding, so a link to a step puts its top edge at the top of the screen. */
+  scroll-margin-top: calc(-1 * var(--top));
 }
 
 .eyebrow {
@@ -538,15 +542,6 @@ address a {
     --bar: 3.5rem;
   }
 
-  /* Steps are taller than the screen here: Page Down and Space must not skip the lines under the header and bar. */
-  html {
-    scroll-padding-block: var(--top) var(--bar);
-  }
-
-  .step {
-    scroll-margin-top: calc(-1 * var(--top));
-  }
-
   .eyebrow {
     margin-bottom: 0.6rem;
   }
@@ -653,7 +648,16 @@ address a {
 
   .step {
     justify-content: flex-start;
-    padding: calc(var(--top) + 2.8vh) 0 calc(var(--panel) + var(--bar) + 1rem);
+    /* A step is as tall as the header and the reading room, so the next one waits just behind the model
+       and scrolling never passes through an empty screen. */
+    min-height: calc(100svh - var(--panel) - var(--bar));
+    padding: calc(var(--top) + 2.8vh) 0 1rem;
+  }
+
+  /* The last step still fills the screen, so it can reach the top. */
+  .step:last-child {
+    min-height: 100lvh;
+    padding-bottom: calc(var(--panel) + var(--bar) + 1rem);
   }
 
   .eyebrow {
@@ -798,7 +802,6 @@ address a {
   .pager {
     gap: 0.4em;
   }
-
 
   .top nav {
     gap: 1.5vw;
