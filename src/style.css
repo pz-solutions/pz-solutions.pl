@@ -783,8 +783,9 @@ address a {
   }
 }
 
+/* On phones the beat alone shows the place on the page; the numbers repeat it and give it their room. */
 @media (max-width: 26rem) {
-  .beat {
+  .pager [data-readout] {
     display: none;
   }
 }
@@ -794,9 +795,8 @@ address a {
     gap: 0.5rem;
   }
 
-  .readout,
-  .pager {
-    font-size: 0.75rem;
+  .beat {
+    padding: 0;
   }
 
   .pager {

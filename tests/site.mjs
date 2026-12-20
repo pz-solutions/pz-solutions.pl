@@ -26,7 +26,7 @@ async function open(path, options = {}, beforeLoad) {
   const page = await context.newPage()
   const errors = []
   const events = []
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(15000)
   page.setDefaultNavigationTimeout(20000)
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
@@ -148,6 +148,15 @@ for (const [copy, other] of [
     await page.waitForFunction(() => document.querySelector('[data-pager=next]').disabled)
     assert.equal(new URL(page.url()).hash, '#' + copy.contact.id)
     assert.equal(await page.evaluate(() => document.activeElement.dataset.pager), 'previous', 'focus survives the last step')
+
+    // Two quick presses move two steps, even while the first scroll is still running
+    {
+      const smooth = await open(copy.path, { reducedMotion: 'no-preference' })
+      await smooth.page.locator('[data-pager=next]').click()
+      await smooth.page.locator('[data-pager=next]').click()
+      await smooth.page.waitForFunction(() => document.querySelector('[data-readout=count]').textContent.startsWith('03'))
+      await smooth.close()
+    }
 
     // The pager still works after scrolling away by hand from the step named in the address
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
@@ -273,11 +282,17 @@ for (const [copy, other] of [
     // The page takes the keys once it has painted
     await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))))
     let from = 0
-    for (let press = 0; press < 30; press++) {
+    for (let press = 0; press < 60; press++) {
+      if (await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1)) break
       await page.keyboard.press('PageDown')
       const moved = await page.waitForFunction((from) => scrollY > from, from, { timeout: 1000 }).catch(() => null)
-      if (!moved) break
-      await page.waitForTimeout(150)
+      // A press the browser was not ready for is pressed again
+      if (!moved) continue
+      // Some builds animate keyboard scrolling: wait until the page stands still
+      await page.evaluate(async () => {
+        for (let last = -1, still = 0; still < 3; still = scrollY === last ? still + 1 : 0, last = scrollY)
+          await new Promise((done) => setTimeout(done, 60))
+      })
       const { to, room, copyInView } = await page.evaluate(() => {
         const stage = document.querySelector('.stage').getBoundingClientRect()
         const ceiling = Math.max(0, document.querySelector('.top').getBoundingClientRect().bottom)

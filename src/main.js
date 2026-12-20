@@ -63,8 +63,11 @@ function aim(button, target) {
   button.setAttribute('aria-label', target ? `${button.dataset.label}: ${target.dataset.name}` : button.dataset.label)
 }
 
+// The step a pager move is on its way to, so a second quick press counts on from there.
+let heading = null
 let active = -1
 function show(index) {
+  if (steps[index] === heading) heading = null
   if (index === active) return
   active = index
   const step = steps[index]
@@ -100,10 +103,17 @@ addEventListener('resize', schedule)
 reducedMotion.addEventListener('change', schedule)
 update()
 
+addEventListener('scrollend', () => (heading = null))
+
 document.addEventListener('click', (event) => {
   const turn = event.target.closest('[data-pager]')
-  const target = turn && document.getElementById(turn.value)
+  const target =
+    turn &&
+    (heading
+      ? steps[steps.indexOf(heading) + (turn.dataset.pager === 'next' ? 1 : -1)]
+      : document.getElementById(turn.value))
   if (target) {
+    heading = target
     // Not location.hash: assigning the hash it already has would not scroll.
     target.scrollIntoView()
     history.replaceState(null, '', '#' + target.id)
