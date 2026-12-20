@@ -17,31 +17,37 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          # The remote-support installers in public/ are stored in Git LFS and must be published as real files.
+          lfs: true
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Test
+        run: npm test
 
       - name: Build static website
         env:
-          NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+          POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
         run: |
-          test -n "$NEXT_PUBLIC_POSTHOG_KEY" || { echo 'Missing NEXT_PUBLIC_POSTHOG_KEY repository variable'; exit 1; }
+          test -n "$POSTHOG_KEY" || { echo 'Missing NEXT_PUBLIC_POSTHOG_KEY repository variable'; exit 1; }
           npm run build
-          test -f out/index.html
-          test -f out/en.html
+          test -f dist/index.html
+          test -f dist/en/index.html
+          test "$(wc -c < 'dist/rust-host=rustdesk.pz-solutions.pl,key=qjXWMHcslwAjzYqSQgZuFiTg3fEM8WxyOCxI25WzreQ=.exe')" -gt 1000000 || { echo 'Git LFS files were not downloaded'; exit 1; }
 
       - name: Deploy production
         env:
@@ -51,4 +57,4 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN repository secret'; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Missing CLOUDFLARE_ACCOUNT_ID repository variable'; exit 1; }
-          npx --yes wrangler@4.151.1 pages deploy out --project-name pz-solutions --branch main
+          npx --yes wrangler@4.151.1 pages deploy dist --project-name pz-solutions --branch main

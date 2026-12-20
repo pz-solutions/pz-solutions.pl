@@ -1,35 +1,39 @@
-## Production deployment
+# pz-solutions.pl
 
-The production website runs on Cloudflare Pages. Pushes to `main` deploy through
-[GitHub Actions](.github/workflows/deploy-pages.yml); manual runs are also supported.
-See [DEPLOYMENT.md](DEPLOYMENT.md) for configuration, credentials and manual deployment.
-The former Hostinger deployment is no longer the production target.
+[Polski](https://pz-solutions.pl/) · [English](https://pz-solutions.pl/en/)
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+The website of PZ Solutions. One page per language presents four services as the layers of an isometric model. Scrolling lifts the layers apart; the labels around the model jump to a service.
 
-## Getting Started
+## Build
 
-First, run the development server:
+Use Node.js 24 and npm. The site is static HTML, CSS and JavaScript with locally served fonts.
 
-```bash
-npm run dev
-# or
-yarn dev
+```sh
+npm ci
+npm run build                      # writes dist/
+npx playwright install chromium    # once, for the tests
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Serve `dist/` from the root of a static host. `npm test` rebuilds `dist/` with a test analytics key, so run `npm run build` again before publishing. Set `CHROMIUM` to an existing browser executable to skip the Playwright download.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+- `src/content/pl.mjs` and `src/content/en.mjs` hold all text. `src/company.mjs` holds the facts both languages share: address, tax ID, email.
+- `src/page.mjs` renders complete HTML for each language, including metadata, `hreflang` links, structured data, `sitemap.xml` and the 404 page. All content is in the HTML; the page reads and navigates without JavaScript.
+- `src/model.mjs` draws the model as inline SVG. `src/main.js` moves its layers with the scroll position, marks the current step in the service links and the footer bar, and keeps the language switch on the same step. With reduced motion the layers change per step instead of following the scroll.
+- `scripts/build.mjs` bundles and fingerprints CSS, JavaScript and fonts into `dist/static/`, and writes the security and caching headers for Cloudflare Pages from `scripts/headers.txt`.
+- `scripts/images.mjs` (`npm run images`) regenerates the committed social preview and icons in `public/` from the logo in `src/brand/`. Run it after changing the logo, palette or headline.
+- `public/` is copied to the site root as is. It includes two remote-support installers stored in Git LFS; their URLs are in use and must not change.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Tests
 
-## Learn More
+`npm test` validates the HTML, then opens the built pages in Chromium at five screen sizes in both languages. It checks metadata and structured data, navigation by service links, pager and keyboard, layout at every step, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
 
-To learn more about Next.js, take a look at the following resources:
+## Analytics
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Analytics are optional. With `POSTHOG_KEY` set to the project's public client token at build time (in an ignored `.env.local` or the CI environment), the production domain reports page views and clicks on the email, CV and language links to PostHog. `POSTHOG_HOST` overrides the default EU ingestion host. A random identifier lasts for one page load. The site uses no cookies, persistent identifiers or session recordings, and respects Do Not Track and Global Privacy Control.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Deployment
+
+Pushes to `main` are tested and published to Cloudflare Pages by [GitHub Actions](.github/workflows/deploy-pages.yml). See [DEPLOYMENT.md](DEPLOYMENT.md) for credentials and manual publishing.
