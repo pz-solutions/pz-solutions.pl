@@ -28,7 +28,7 @@ Serve `dist/` from the root of a static host. `npm test` rebuilds `dist/` with a
 
 ## Tests
 
-`npm test` validates the HTML, then opens the built pages in Chromium in both languages. It opens them at a range of screen sizes, from a wide desktop to a small phone, including the desktop at 200% and 400% zoom. It checks metadata and structured data, navigation by service links and pager, layout at every step, that no focused control is covered by the fixed header, bar or model, wider text spacing, Page Down on a short screen, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
+`npm test` validates the HTML, then opens the built pages in Chromium in both languages. It opens them at a range of screen sizes, from a wide desktop to a small phone, including the desktop at 200% and 400% zoom. It checks metadata and structured data, navigation by service links and pager, layout at every step, that no focused control is covered by the fixed header, bar or model, wider text spacing, Page Down on desktop, short and portrait screens, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
 
 ## Analytics
 

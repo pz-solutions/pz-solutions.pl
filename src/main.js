@@ -24,11 +24,16 @@ const top = (step) => step.getBoundingClientRect().top + scrollY
 const header = document.querySelector('.top')
 const stage = document.querySelector('.stage')
 
-/** The middle of the room left for copy: under the header, above the bar and, on phones, the model panel. */
-function middle() {
+/** The room left for copy: under the header, above the bar and, on phones, the model panel. */
+function room() {
   const panel = stage.getBoundingClientRect()
   const floor = panel.height && panel.height < innerHeight ? panel.top : bar.getBoundingClientRect().top || innerHeight
-  return (Math.max(0, header.getBoundingClientRect().bottom) + floor) / 2
+  return { ceiling: Math.max(0, header.getBoundingClientRect().bottom), floor }
+}
+
+function middle() {
+  const { ceiling, floor } = room()
+  return (ceiling + floor) / 2
 }
 
 /** The step under the middle of the reading room, and how far the page has scrolled from it towards the next one. */
@@ -103,7 +108,22 @@ addEventListener('resize', schedule)
 reducedMotion.addEventListener('change', schedule)
 update()
 
-addEventListener('scrollend', () => (heading = null))
+// A scroll the reader takes over ends the pager's move; not every browser reports the end of a scroll.
+for (const type of ['scrollend', 'wheel', 'touchmove', 'keydown']) addEventListener(type, () => (heading = null), { passive: true })
+
+// Page Down, Page Up and Space move by the room left for copy, less an overlap. Browsers page by the whole
+// window, and not all of them take the fixed header, bar and model off it.
+addEventListener('keydown', (event) => {
+  const down = event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey)
+  const up = event.key === 'PageUp' || (event.key === ' ' && event.shiftKey)
+  if ((!down && !up) || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  // Space on a control presses it.
+  if (event.key === ' ' && event.target.closest?.('a, button, input, select, textarea, summary, [contenteditable]')) return
+  const { ceiling, floor } = room()
+  const height = floor - ceiling
+  event.preventDefault()
+  scrollBy({ top: (down ? 1 : -1) * Math.max(height / 2, height - Math.max(48, height / 8)) })
+})
 
 document.addEventListener('click', (event) => {
   const turn = event.target.closest('[data-pager]')

@@ -170,7 +170,7 @@ a {
 .top .language {
   justify-content: center;
   min-width: 2.75rem;
-  font: 500 1em var(--mono);
+  font: 400 1em var(--mono);
 }
 
 .top .pill {
@@ -305,6 +305,11 @@ main {
 
 main:focus {
   outline: none;
+}
+
+/* Room for the focus ring when a link scrolls into view. */
+main a {
+  scroll-margin-block: 0.5rem;
 }
 
 .step {
@@ -484,7 +489,7 @@ address a {
   height: 0.55em;
   border-radius: 1em;
   background: currentColor;
-  opacity: 0.3;
+  opacity: 0.5;
   rotate: var(--lean);
   transition:
     height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -679,16 +684,13 @@ address a {
   }
 
   .actions {
+    column-gap: 1.1em;
     margin-top: 3vh;
   }
 
   /* The pager already leads to the next step. Without JavaScript, noscript.css brings the link back. */
   .actions.next {
     display: none;
-  }
-
-  .actions {
-    column-gap: 1.1em;
   }
 
   .button {
@@ -784,7 +786,7 @@ address a {
 }
 
 /* On phones the beat alone shows the place on the page; the numbers repeat it and give it their room. */
-@media (max-width: 26rem) {
+@media (max-width: 30rem) {
   .pager [data-readout] {
     display: none;
   }
@@ -796,7 +798,13 @@ address a {
   }
 
   .beat {
+    gap: 0.15em;
     padding: 0;
+  }
+
+  /* The contact details are the longest copy: here they take part of the page margin. */
+  .step:last-child {
+    margin-inline: -3vw;
   }
 
   .pager {
@@ -829,6 +837,10 @@ address a {
   .button,
   .top .pill {
     border: 1px solid;
+  }
+
+  .beat span {
+    opacity: 1;
   }
 
   .beat .on {

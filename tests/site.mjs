@@ -189,7 +189,7 @@ for (const [copy, other] of [
 
   // Layout at every step, from a wide desktop to a small phone and a phone held sideways
   // 640×395 is the desktop at 200% zoom and 320×256 the reflow case at 400%.
-  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [560, 780], [412, 780], [390, 824], [360, 740], [360, 640], [320, 568], [320, 256]]) {
+  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [560, 780], [412, 780], [390, 824], [360, 740], [360, 640], [320, 640], [320, 568], [320, 256]]) {
     const { page, errors, close } = await open(copy.path, { viewport: { width, height } })
     for (const [index, step] of steps.entries()) {
       await goToStep(page, step.id, index)
@@ -307,12 +307,15 @@ for (const [copy, other] of [
       assert(copyInView, `${copy.lang} ${width}×${height} Page Down rests on an empty screen at ${to}`)
       from = to
     }
-    assert(from > 2 * height, `${copy.lang} ${width}×${height} Page Down reaches the end`)
+    assert(
+      await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1),
+      `${copy.lang} ${width}×${height} Page Down reaches the end`,
+    )
     await close()
   }
 
   // Wider text spacing set by the reader (WCAG 1.4.12) costs no content
-  for (const [width, height] of [[1280, 790], [390, 824], [320, 568]]) {
+  for (const [width, height] of [[1280, 790], [430, 932], [390, 824], [320, 568]]) {
     const { page, close } = await open(copy.path, { viewport: { width, height } })
     await page.evaluate(() => {
       const sheet = new CSSStyleSheet()
@@ -332,11 +335,10 @@ for (const [copy, other] of [
         }
         for (const element of document.querySelectorAll('.top a'))
           if (element.getBoundingClientRect().right > innerWidth + 1) found.push(element.textContent + ' leaves the screen')
-        if (
-          document.querySelector('[data-readout=name]').getBoundingClientRect().right >
-          document.querySelector('.pager').getBoundingClientRect().left
-        )
+        const name = document.querySelector('[data-readout=name]')
+        if (name.getBoundingClientRect().right > document.querySelector('.pager').getBoundingClientRect().left)
           found.push('step name runs into the pager')
+        if (name.scrollWidth > name.clientWidth + 1) found.push('step name is cut short')
         return found
       }, step.id)
       assert.deepEqual(problems, [], `${copy.lang} ${width}×${height} step ${index} with wider text spacing`)

@@ -173,7 +173,10 @@ export function notFound(assets, versions) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 — ${company.name}</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f1f6f3">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="${assets.css}">
 </head>
 <body class="plain">
