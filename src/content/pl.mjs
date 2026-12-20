@@ -35,17 +35,17 @@ export default {
       id: 'aplikacja',
       stage: 'Oprogramowanie',
       title: 'Aplikacja',
-      body: 'Masz pomysł na aplikację albo system, który wymaga zmian? Piotr zaprojektuje architekturę i napisze kod w .NET lub JavaScript, samodzielnie lub z Twoim zespołem.',
+      body: 'Masz pomysł na aplikację albo system, który wymaga zmian? Piotr projektuje architekturę i pisze kod w .NET lub JavaScripcie, samodzielnie lub z Twoim zespołem.',
     },
     {
       id: 'zespol',
       stage: 'Prowadzenie projektu',
       title: 'Zespół',
-      body: 'Gdy priorytety się zmieniają, łatwo stracić z oczu cel wydania. Piotr pomoże ustalić zakres i podzielić pracę, a potem poprowadzi zespół w Scrumie.',
+      body: 'Gdy priorytety się zmieniają, łatwo stracić z oczu cel wydania. Piotr pomaga ustalić zakres i podzielić pracę, a potem prowadzi zespół w Scrumie.',
     },
     {
       id: 'automatyzacja',
-      stage: 'Optymalizacja i automatyzacja',
+      stage: 'Optymalizacja procesów',
       title: 'Automatyzacja',
       body: 'Piotr upraszcza obieg dokumentów i automatyzuje wymianę danych między systemami. Pomaga zespołom częściej wydawać oprogramowanie dzięki automatycznym testom i wdrożeniom (CI/CD).',
     },
@@ -60,6 +60,6 @@ export default {
     id: 'kontakt',
     stage: 'Kontakt',
     title: ['Kontakt', 'z Piotrem'],
-    body: 'Piotr Żabówka założył PZ Solutions w 2011 roku. Od 2001 roku pracuje z firmami w Polsce i Europie. Napisz, na jakim etapie jest Twój projekt.',
+    body: 'Piotr Żabówka założył PZ Solutions w 2011 roku. Od 2001 roku pracuje z firmami w Polsce i w Europie. Napisz, na jakim etapie jest Twój projekt.',
   },
 }

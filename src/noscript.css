@@ -1,0 +1,14 @@
+/* Loaded only without JavaScript: the bar needs the script, so it gives its room back and the plain links stay. */
+@media screen {
+  :root {
+    --bar: 0px;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .actions.next {
+    display: flex;
+  }
+}

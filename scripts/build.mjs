@@ -75,12 +75,15 @@ if (!viewBox) throw Error('src/brand/logo.svg needs a viewBox')
 const logo = read('src/brand/logo.svg')
   .trim()
   .replace(/^<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false">`)
+const noscript = (await transform(read('src/noscript.css'), { loader: 'css', minify: true })).code
 const assets = {
   css: '/static/' + fingerprint(css) + '.css',
+  noscript: '/static/' + fingerprint(noscript) + '-noscript.css',
   js: '/static/' + fingerprint(js) + '.js',
   logo,
 }
 write(assets.css, css)
+write(assets.noscript, noscript)
 write(assets.js, js)
 write('licenses.txt', licenses)
 write('logo.svg', read('src/brand/logo.svg'))
@@ -94,9 +97,9 @@ for (const [copy, other] of [
   [pl, en],
   [en, pl],
 ]) {
-  // Polish needs the extended subset for the first paint; English only meets it in the founder's name.
+  // Polish needs the extended subsets for the first paint; English only meets them in the founder's name.
   const preload = [fontUrls['Outfit latin'], fontUrls['DM Sans latin'], fontUrls['IBM Plex Mono latin']]
-  if (copy.lang === 'pl') preload.push(fontUrls['Outfit latin-ext'], fontUrls['DM Sans latin-ext'])
+  if (copy.lang === 'pl') preload.push(fontUrls['Outfit latin-ext'], fontUrls['DM Sans latin-ext'], fontUrls['IBM Plex Mono latin-ext'])
   write((copy.path + 'index.html').slice(1), page(copy, other, { ...assets, preload }))
 }
 console.log('Built', out, 'with analytics', analytics ? 'sent to ' + analytics.host : 'disabled')

@@ -13,7 +13,7 @@
   --gutter: 5.7vw;
   --top: clamp(3.75rem, 14vh, 8.6rem);
   --bar: clamp(3.5rem, 13vh, 7.75rem);
-  --ui: clamp(0.8125rem, 0.55rem + 0.55vw, 1.1875rem);
+  --ui: clamp(0.9375rem, 0.8rem + 0.25vw, 1.1875rem);
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
@@ -26,8 +26,6 @@
 html {
   scroll-behavior: smooth;
   scroll-snap-type: y proximity;
-  /* Keeps focused and targeted content clear of the fixed header, bar and model panel. */
-  scroll-padding-block: var(--top) calc(var(--panel, 0px) + var(--bar));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -49,12 +47,14 @@ body::before {
   background: var(--page);
 }
 
-[hidden] {
-  display: none !important;
-}
-
-:root:has(.bar[hidden]) {
-  --bar: 0px;
+/* Text for screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 a {
@@ -165,7 +165,7 @@ a {
 .top .language {
   justify-content: center;
   min-width: 2.75rem;
-  font: 500 0.9em var(--mono);
+  font: 500 1em var(--mono);
 }
 
 .top .pill {
@@ -256,15 +256,19 @@ a {
 
 .layers a::before {
   content: '+';
+  content: '+' / '';
   color: var(--accent);
   font-size: 1.3em;
 }
 
-.layers a:is(:hover, [aria-current]),
-.layers a:is(:hover, [aria-current])::before {
+.layers a:is(:hover, [aria-current]) {
   border-color: var(--accent);
   color: #fff;
   background: var(--accent);
+}
+
+.layers a:is(:hover, [aria-current])::before {
+  color: inherit;
 }
 
 .layers li:nth-child(1) a {
@@ -298,6 +302,11 @@ main:focus {
   outline: none;
 }
 
+/* A link that takes focus scrolls clear of the fixed header, bar and model panel. */
+main a {
+  scroll-margin-block: calc(var(--top) + 0.5rem) calc(var(--panel, 0px) + var(--bar) + 0.5rem);
+}
+
 .step {
   display: flex;
   flex-direction: column;
@@ -305,8 +314,6 @@ main:focus {
   min-height: 100vh;
   min-height: 100lvh;
   padding: calc(var(--top) + 1rem) 0 calc(var(--bar) + 1rem);
-  /* Cancels the page's scroll padding, so a step still snaps with its top edge at the top of the screen. */
-  scroll-margin-top: calc(-1 * var(--top));
   scroll-snap-align: start;
 }
 
@@ -316,7 +323,7 @@ main:focus {
   gap: 0.9em;
   margin: 0 0 3.1vh;
   color: var(--accent-ink);
-  font: 400 max(0.75rem, 0.86 * var(--ui)) / 1.4 var(--mono);
+  font: 400 max(0.8125rem, 0.86 * var(--ui)) / 1.4 var(--mono);
   letter-spacing: 0.065em;
   text-transform: uppercase;
   text-wrap: wrap;
@@ -346,8 +353,9 @@ h2 {
   text-wrap: balance;
 }
 
+/* At 6.3vw the longest service heading, number included, fits the column on one line. */
 h2 {
-  font-size: clamp(2rem, min(6.6vw, 10vh), 6.5rem);
+  font-size: clamp(2rem, min(6.3vw, 10vh), 6.5rem);
 }
 
 h1 em {
@@ -367,7 +375,7 @@ h2 em {
   max-width: min(36vw, 31em);
   margin: 3.8vh 0 0;
   color: var(--muted);
-  font: 400 clamp(1rem, 0.62rem + 0.95vw, 1.5rem) / 1.47 'DM Sans', system-ui, sans-serif;
+  font: 400 min(1.125rem + 0.2vw, 1.5rem) / 1.47 'DM Sans', system-ui, sans-serif;
   text-wrap: pretty;
 }
 
@@ -415,7 +423,7 @@ h2 em {
 address {
   margin-top: 4vh;
   color: var(--muted);
-  font: 400 max(0.75rem, 0.8em) / 1.7 var(--mono);
+  font: 400 max(0.8125rem, 0.8em) / 1.7 var(--mono);
   letter-spacing: 0;
 }
 
@@ -444,7 +452,7 @@ address a {
   display: flex;
   align-items: center;
   margin: 0;
-  font: 400 max(0.75rem, 0.86em) / 1.4 var(--mono);
+  font: 400 max(0.8125rem, 0.86em) / 1.4 var(--mono);
   letter-spacing: 0.065em;
   text-transform: uppercase;
 }
@@ -538,6 +546,7 @@ address a {
   .lead {
     max-width: min(40vw, 31em);
     margin-top: 0.8rem;
+    font-size: calc(1rem + 0.2vw);
   }
 
   .actions {
@@ -561,8 +570,9 @@ address a {
     --gutter: 6vw;
     --top: clamp(3.4rem, 10vh, 5.9rem);
     --bar: clamp(3.4rem, 9vh, 5rem);
-    --panel: 44svh;
-    --ui: clamp(0.8125rem, 3.2vw, 1rem);
+    /* The model takes the room the copy leaves; the copy grows a little with the height of the screen. */
+    --panel: clamp(11rem, 100svh - var(--top) - var(--bar) - 15.5rem - 11svh, 44svh);
+    --ui: clamp(0.875rem, 3.6vw, 1rem);
   }
 
   .top nav {
@@ -591,14 +601,22 @@ address a {
     inset: auto 0 var(--bar);
     z-index: 2;
     height: var(--panel);
-    /* Solid to the pointer too: links scrolled underneath must not be tappable through it. */
-    pointer-events: auto;
     background: var(--page);
     mask-image: linear-gradient(transparent, #000 2.2rem);
   }
 
   .stage::before {
     inset: 0;
+  }
+
+  /* Solid to the pointer where it is opaque, so links scrolled underneath cannot be tapped through it;
+     the fading top edge lets taps through to what still shows there. */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 2.2rem 0 0;
+    z-index: -1;
+    pointer-events: auto;
   }
 
   .drawing {
@@ -633,21 +651,30 @@ address a {
   .lead {
     max-width: 31em;
     margin-top: 1.9vh;
-    font-size: clamp(1.0625rem, 3.9vw, 1.25rem);
+    font-size: clamp(1.0625rem, 3.9vw, 1.375rem);
   }
 
   .actions {
     margin-top: 3vh;
   }
 
-  /* The pager already leads to the next step. Without JavaScript there is no pager, so the link stays. */
-  :root:has(.bar:not([hidden])) .actions.next {
+  /* The pager already leads to the next step. Without JavaScript, noscript.css brings the link back. */
+  .actions.next {
     display: none;
+  }
+
+  .actions {
+    column-gap: 1.1em;
+  }
+
+  .button {
+    padding-inline: 1.3em;
   }
 
   address {
     margin-top: 1.8vh;
     line-height: 1.55;
+    letter-spacing: -0.02em;
   }
 
   .readout {
@@ -673,29 +700,26 @@ address a {
 }
 
 @media (max-width: 30rem) {
-  .top .pill .icon {
+  .top .pill .icon,
+  .button[href^='mailto'] .icon {
     display: none;
   }
 }
 
-/* Smaller phones give the copy more of the screen. */
-@media (max-aspect-ratio: 11/10) and (max-height: 44rem) {
-  :root {
-    --panel: 36svh;
-  }
-
-  /* The service links sit closer together around the smaller model. */
+/* On smaller phones the service links sit closer together around the smaller model. */
+@media (max-aspect-ratio: 11/10) and (max-height: 50rem) {
   .layers a {
     min-height: 1.75rem;
   }
 }
 
 /* Too little room for both copy and model, as on a phone held sideways or at 400% zoom:
-   the model steps aside and the header scrolls away with the page. */
-@media (max-width: 40rem) and (max-height: 30rem) {
+   the model steps aside and the header scrolls away with the page. So does a small window wider than tall. */
+@media (max-width: 40rem) and (max-height: 30rem), (max-width: 40rem) and (min-aspect-ratio: 11/10) and (max-height: 36rem) {
   :root {
     --panel: 0px;
     --top: 0px;
+    --bar: 3rem;
   }
 
   .stage {
@@ -708,14 +732,28 @@ address a {
   }
 
   .step {
+    padding-top: 1.5rem;
+  }
+
+  /* Only the first step starts under the header, which here scrolls away with the page. */
+  .step:first-child {
     padding-top: 4.5rem;
+  }
+
+  /* Headings keep their size when this layout comes from zooming a desktop window. */
+  h1 {
+    font-size: clamp(2rem, 11vw, 2.75rem);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 9.2vw, 2.5rem);
   }
 
   .lead {
     max-width: 31em;
   }
 
-  :root:has(.bar:not([hidden])) .actions.next {
+  .actions.next {
     display: flex;
   }
 }
@@ -764,7 +802,6 @@ address a {
   .stage,
   .skip,
   .actions.next {
-    position: static;
     display: none;
   }
 

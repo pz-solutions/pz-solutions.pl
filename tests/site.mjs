@@ -13,6 +13,7 @@ mkdirSync(shots, { recursive: true })
 const policy = readFileSync('dist/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)[1]
 const collector = policy.match(/connect-src 'self' (https:[^;]+)/)[1]
 const stepsOf = (copy) => [copy.intro, ...copy.services, copy.contact]
+const nameOf = (step) => (Array.isArray(step.title) ? step.stage : step.title)
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM })
 
 async function open(path, options = {}, beforeLoad) {
@@ -104,6 +105,10 @@ for (const [copy, other] of [
     assert(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${company.origin}${copy.path}</loc>`))
     // Every heading names its subject, and the arrows point where the controls lead
     assert.equal(await page.locator('h1').innerText().then((text) => text.includes(copy.intro.eyebrow.toUpperCase())), true)
+    assert.equal(
+      await page.locator('h1').evaluate((h1) => h1.textContent.replace(/\s+/g, ' ')),
+      `${copy.intro.eyebrow}: ${copy.intro.title.join(' ')}`,
+    )
     assert.deepEqual(
       await page.evaluate(() =>
         ['previous', 'next'].map((name) => getComputedStyle(document.querySelector(`[data-pager=${name}] svg`)).rotate),
@@ -132,7 +137,8 @@ for (const [copy, other] of [
     assert.equal(await attribute('.language', 'href'), company.origin + other.path + '#' + other.services[2].id)
     await page.locator('[data-pager=next]').click()
     await page.waitForFunction(() => document.querySelector('[data-readout=count]').textContent.startsWith('05'))
-    assert.equal(await attribute('[data-pager=previous]', 'aria-label'), `${copy.ui.previous}: ${steps[3].stage}`)
+    assert.equal(await attribute('[data-pager=previous]', 'aria-label'), `${copy.ui.previous}: ${nameOf(steps[3])}`)
+    assert.equal(await page.locator('[data-readout=announce]').innerText(), nameOf(steps[4]))
     await page.locator('[data-pager=next]').focus()
     await page.keyboard.press('Enter')
     await page.waitForFunction(() => document.querySelector('[data-pager=next]').disabled)
@@ -170,7 +176,7 @@ for (const [copy, other] of [
 
   // Layout at every step, from a wide desktop to a small phone and a phone held sideways
   // 640×395 is the desktop at 200% zoom and 320×256 the reflow case at 400%.
-  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [390, 824], [360, 640], [320, 568], [320, 256]]) {
+  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [412, 780], [390, 824], [360, 740], [360, 640], [320, 568], [320, 256]]) {
     const { page, errors, close } = await open(copy.path, { viewport: { width, height } })
     for (const [index, step] of steps.entries()) {
       await goToStep(page, step.id, index)
@@ -182,17 +188,36 @@ for (const [copy, other] of [
         const bar = box(document.querySelector('.bar'))
         const stage = box(document.querySelector('.stage'))
         const panel = stage.height > 0 && stage.height < innerHeight
-        const floor = panel ? stage.top + 12 : bar.top
+        const floor = panel ? stage.top : bar.top
         const section = document.getElementById(id)
         for (const element of section.querySelectorAll('.eyebrow, h1, h2, .lead, .actions, address')) {
           const rect = box(element)
           if (!rect.width) continue
           const name = element.className || element.tagName
-          if (rect.left < 0 || rect.right > innerWidth + 1) found.push(name + ' is cut off sideways')
+          if (rect.left < 0 || rect.right > innerWidth + 1 || element.scrollWidth > element.clientWidth + 1) found.push(name + ' is cut off sideways')
           if (rect.top < header.bottom - 1) found.push(name + ' starts under the header')
           // Short screens may need scrolling inside a step; roomy ones must show the whole step at once.
           if (innerHeight >= 640 && rect.bottom > floor + 1) found.push(name + ' runs under the model or the bar')
         }
+        // A link that shows can be tapped: nothing transparent lies over it
+        for (const link of section.querySelectorAll('a')) {
+          const rect = box(link)
+          if (!rect.width || rect.bottom > floor + 1 || rect.top < header.bottom - 1) continue
+          const hit = document.elementFromPoint((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2)
+          if (!link.contains(hit)) found.push(link.textContent + ' cannot be tapped')
+        }
+        // A service heading keeps its number and its name on one line
+        const count = section.querySelector('.count')
+        if (count) {
+          const line = document.createRange()
+          line.setStartBefore(count)
+          line.setEndAfter(count.parentNode.lastChild)
+          const bottoms = [...line.getClientRects()].map((rect) => rect.bottom)
+          if (Math.max(...bottoms) - Math.min(...bottoms) > 4) found.push('heading number is on a line of its own')
+        }
+        const name = document.querySelector('[data-readout=name]')
+        if (name.scrollWidth > name.clientWidth + 1 || box(name).height > 1.9 * parseFloat(getComputedStyle(name).lineHeight))
+          found.push('step name in the bar wraps or is clipped')
         for (const element of document.querySelectorAll('.top a, .layers a, .pager button, .readout')) {
           const rect = box(element)
           if (rect.width && (rect.left < 0 || rect.right > innerWidth + 1)) found.push(element.textContent + ' overflows')
@@ -210,6 +235,22 @@ for (const [copy, other] of [
       if ([1280, 390].includes(width) && [0, 3, 5].includes(index))
         await accessibility(page, `${copy.lang} ${width} step ${index}`)
     }
+
+    // Scrolling by hand rests where it was left or at an edge of a step, never in between.
+    // A step taller than the screen has two such edges: its top and its bottom.
+    const rests = []
+    for (const part of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) {
+      const rest = await page.evaluate(async (part) => {
+        const tops = [...document.querySelectorAll('.step')].map((step) => Math.round(step.getBoundingClientRect().top + scrollY))
+        const edges = tops.flatMap((top, index) => [top, (tops[index + 1] ?? top + innerHeight) - innerHeight])
+        const asked = Math.round(tops[1] + part * (tops[2] - tops[1]))
+        scrollTo({ top: asked, behavior: 'instant' })
+        await new Promise((done) => setTimeout(done, 150))
+        return [asked, ...edges].some((rest) => Math.abs(scrollY - rest) <= 1) ? null : `${asked} → ${scrollY}`
+      }, part)
+      if (rest) rests.push(rest)
+    }
+    assert.deepEqual(rests, [], `${copy.lang} ${width}×${height} rests between steps`)
 
     // Keyboard: nothing that takes focus may sit under the header, the bar or the model panel
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
@@ -238,9 +279,12 @@ for (const [copy, other] of [
   }
 
   // Without JavaScript the whole offer is still readable and linked
-  {
-    const { page, errors, close } = await open(copy.path, { javaScriptEnabled: false })
+  for (const viewport of [{ width: 1280, height: 790 }, { width: 390, height: 824 }]) {
+    const { page, errors, close } = await open(copy.path, { javaScriptEnabled: false, viewport })
     assert.equal(await page.locator('.bar').isHidden(), true)
+    // The bar is complete in the markup, so it does not shift the page when the script arrives
+    assert.equal(await page.locator('[data-readout=count]').textContent(), '01 / 06')
+    assert.equal(await page.locator('[data-readout=name]').textContent(), nameOf(steps[0]))
     assert.equal(await page.locator('.step .lead').count(), steps.length)
     const text = await page.locator('main').innerText()
     for (const entry of copy.services) assert(text.replaceAll('\u00a0', ' ').includes(entry.body), entry.id + ' is readable')

@@ -50,7 +50,7 @@ function aim(button, target) {
     pager(button.dataset.pager === 'next' ? 'previous' : 'next').focus()
   button.disabled = !target
   button.value = target?.id ?? ''
-  button.setAttribute('aria-label', target ? `${button.dataset.label}: ${target.dataset.stage}` : button.dataset.label)
+  button.setAttribute('aria-label', target ? `${button.dataset.label}: ${target.dataset.name}` : button.dataset.label)
 }
 
 let active = -1
@@ -64,7 +64,7 @@ function show(index) {
   beats.forEach((beat, i) => {
     beat.className = i === index ? 'on' : Math.abs(i - index) === 1 ? 'near' : ''
   })
-  readout('stage').textContent = step.dataset.stage
+  readout('name').textContent = step.dataset.name
   readout('count').textContent = `${pad(index + 1)} / ${pad(steps.length)}`
   aim(pager('previous'), steps[index - 1])
   aim(pager('next'), steps[index + 1])
@@ -85,7 +85,6 @@ function schedule() {
   requestAnimationFrame(update)
 }
 
-bar.hidden = false
 addEventListener('scroll', schedule, { passive: true })
 addEventListener('resize', schedule)
 reducedMotion.addEventListener('change', schedule)
@@ -93,10 +92,13 @@ update()
 
 document.addEventListener('click', (event) => {
   const turn = event.target.closest('[data-pager]')
-  if (turn) {
+  const target = turn && document.getElementById(turn.value)
+  if (target) {
     // Not location.hash: assigning the hash it already has would not scroll.
-    document.getElementById(turn.value).scrollIntoView()
-    history.replaceState(null, '', '#' + turn.value)
+    target.scrollIntoView()
+    history.replaceState(null, '', '#' + target.id)
+    // Focus stays on the pager, so a screen reader hears where the page went.
+    readout('announce').textContent = target.dataset.name
   }
   const tracked = event.target.closest('[data-track]')
   if (tracked) capture(tracked.dataset.track + '_click')

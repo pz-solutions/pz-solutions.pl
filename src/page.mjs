@@ -9,6 +9,8 @@ const number = (index) => String(index).padStart(2, '0')
 const icon = (direction) =>
   `<svg class="icon icon-${direction}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12H21M13 4l8 8-8 8"/></svg>`
 const steps = (copy) => [copy.intro, ...copy.services, copy.contact]
+/** The short name of a step, as the service links, the bar and the pager show it. */
+const label = (entry) => (Array.isArray(entry.title) ? entry.stage : entry.title)
 
 const socialImage = (copy) => `/og-${copy.lang}.png`
 
@@ -69,18 +71,19 @@ ${alternates}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${assets.preload.map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${assets.css}">
+<noscript><link rel="stylesheet" href="${assets.noscript}"></noscript>
 <script type="module" src="${assets.js}"></script>
 <script type="application/ld+json">${structuredData(copy)}</script>`
 }
 
 /** A step of the page. The other language's id for the same step lets the language switch keep its place. */
-const step = ({ id, stage }, alternate, html) =>
-  `<section class="step" id="${id}" data-stage="${escape(stage)}" data-alternate="${alternate}" aria-labelledby="${id}-title">
+const step = (entry, alternate, html) =>
+  `<section class="step" id="${entry.id}" data-name="${escape(label(entry))}" data-alternate="${alternate}" aria-labelledby="${entry.id}-title">
 ${html}
 </section>`
-// The eyebrow is part of the heading, so each heading names its subject in full.
+// The eyebrow is part of the heading, so each heading names its subject in full; read aloud, a colon sets it apart.
 const heading = (level, id, eyebrow, html) =>
-  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow">${escape(eyebrow)}</span> ` : ''}${html}</h${level}>`
+  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow">${escape(eyebrow)}</span><span class="unseen">: </span>` : ''}${html}</h${level}>`
 const onward = (target, label, extra = '') =>
   `<p class="actions${extra}"><a class="button" href="#${target.id}">${escape(label)}${icon('down')}</a></p>`
 
@@ -92,9 +95,9 @@ ${onward(next, action)}`
 }
 
 function service(entry, index, next) {
-  return `${heading(2, entry.id, entry.stage, `<span class="count" aria-hidden="true">${number(index + 1)}</span> ${escape(entry.title)}`)}
+  return `${heading(2, entry.id, entry.stage, `<span class="count" aria-hidden="true">${number(index + 1)}</span>\u00a0${escape(entry.title)}`)}
 <p class="lead">${prose(entry.body)}</p>
-${onward(next, next.title.join?.(' ') ?? next.title, ' next')}`
+${onward(next, label(next), ' next')}`
 }
 
 function contact(copy) {
@@ -142,13 +145,14 @@ ${model}
 <main id="content" tabindex="-1">
 ${sections.join('\n')}
 </main>
-<footer class="bar" hidden>
-<p class="readout" aria-hidden="true"><span class="beat">${'<span></span>'.repeat(all.length)}</span><span data-readout="stage"></span></p>
+<footer class="bar">
+<p class="readout" aria-hidden="true"><span class="beat"><span class="on"></span><span class="near"></span>${'<span></span>'.repeat(all.length - 2)}</span><span data-readout="name">${escape(label(all[0]))}</span></p>
 <nav class="pager" aria-label="${escape(ui.steps)}">
-<button type="button" data-pager="previous" data-label="${escape(ui.previous)}">${icon('up')}</button>
-<span data-readout="count" aria-hidden="true"></span>
-<button type="button" data-pager="next" data-label="${escape(ui.next)}">${icon('down')}</button>
+<button type="button" data-pager="previous" data-label="${escape(ui.previous)}" aria-label="${escape(ui.previous)}" disabled>${icon('up')}</button>
+<span data-readout="count" aria-hidden="true">01 / ${number(all.length)}</span>
+<button type="button" data-pager="next" data-label="${escape(ui.next)}" aria-label="${escape(ui.next)}: ${escape(label(all[1]))}" value="${all[1].id}">${icon('down')}</button>
 </nav>
+<p class="unseen" role="status" data-readout="announce"></p>
 </footer>
 </body>
 </html>

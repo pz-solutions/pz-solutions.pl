@@ -18,7 +18,7 @@ export default {
     next: 'Next section',
     cv: 'View CV',
     cvUrl: 'https://piotr.zabowka.pl/en/',
-    address: ['Górczewska 224 m. 417', '01-460 Warsaw, Poland'],
+    address: ['Górczewska 224/417', '01-460 Warsaw, Poland'],
     taxId: 'Tax ID (NIP)',
     notFound: ['Page not found', 'Back to the home page'],
   },
@@ -45,7 +45,7 @@ export default {
     },
     {
       id: 'automation',
-      stage: 'Process optimization and automation',
+      stage: 'Process optimization',
       title: 'Automation',
       body: 'Piotr simplifies document approvals and automates data exchange between business systems. He streamlines software delivery by automating tests and deployments with CI/CD pipelines.',
     },
