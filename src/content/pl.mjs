@@ -3,7 +3,7 @@ export default {
   path: '/',
   title: 'PZ Solutions — oprogramowanie i doradztwo IT, Warszawa',
   description:
-    'PZ Solutions Piotra Żabówki: oprogramowanie w .NET i JavaScript, prowadzenie zespołów Scrum, automatyzacja procesów i CI/CD oraz infrastruktura IT.',
+    'PZ Solutions Piotra Żabówki: oprogramowanie w .NET i JavaScripcie, prowadzenie zespołów Scrum, automatyzacja procesów i CI/CD oraz infrastruktura IT.',
   ui: {
     skip: 'Przejdź do treści',
     home: 'PZ Solutions, początek strony',

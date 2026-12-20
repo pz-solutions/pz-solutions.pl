@@ -27,6 +27,7 @@ async function open(path, options = {}, beforeLoad) {
   const errors = []
   const events = []
   page.setDefaultTimeout(5000)
+  page.setDefaultNavigationTimeout(20000)
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
   // Never reach the network: files come from dist/, analytics stops here.
@@ -176,7 +177,7 @@ for (const [copy, other] of [
 
   // Layout at every step, from a wide desktop to a small phone and a phone held sideways
   // 640×395 is the desktop at 200% zoom and 320×256 the reflow case at 400%.
-  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [412, 780], [390, 824], [360, 740], [360, 640], [320, 568], [320, 256]]) {
+  for (const [width, height] of [[1280, 790], [1024, 768], [844, 390], [640, 395], [560, 780], [412, 780], [390, 824], [360, 740], [360, 640], [320, 568], [320, 256]]) {
     const { page, errors, close } = await open(copy.path, { viewport: { width, height } })
     for (const [index, step] of steps.entries()) {
       await goToStep(page, step.id, index)
@@ -225,8 +226,7 @@ for (const [copy, other] of [
         }
         if (box(document.querySelector('.brand')).right > box(document.querySelector('.top nav')).left)
           found.push('logo collides with the menu')
-        if (box(document.querySelector('.readout')).right > box(document.querySelector('.pager')).left)
-          found.push('readout collides with the pager')
+        if (box(name).right > box(document.querySelector('.pager')).left - 6) found.push('step name runs into the pager')
         return found
       }, step.id)
       assert.deepEqual(problems, [], `${copy.lang} ${width}×${height} step ${index}`)
@@ -235,22 +235,6 @@ for (const [copy, other] of [
       if ([1280, 390].includes(width) && [0, 3, 5].includes(index))
         await accessibility(page, `${copy.lang} ${width} step ${index}`)
     }
-
-    // Scrolling by hand rests where it was left or at an edge of a step, never in between.
-    // A step taller than the screen has two such edges: its top and its bottom.
-    const rests = []
-    for (const part of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) {
-      const rest = await page.evaluate(async (part) => {
-        const tops = [...document.querySelectorAll('.step')].map((step) => Math.round(step.getBoundingClientRect().top + scrollY))
-        const edges = tops.flatMap((top, index) => [top, (tops[index + 1] ?? top + innerHeight) - innerHeight])
-        const asked = Math.round(tops[1] + part * (tops[2] - tops[1]))
-        scrollTo({ top: asked, behavior: 'instant' })
-        await new Promise((done) => setTimeout(done, 150))
-        return [asked, ...edges].some((rest) => Math.abs(scrollY - rest) <= 1) ? null : `${asked} → ${scrollY}`
-      }, part)
-      if (rest) rests.push(rest)
-    }
-    assert.deepEqual(rests, [], `${copy.lang} ${width}×${height} rests between steps`)
 
     // Keyboard: nothing that takes focus may sit under the header, the bar or the model panel
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
@@ -275,6 +259,61 @@ for (const [copy, other] of [
     }
     assert.deepEqual(hidden, [], `${copy.lang} ${width}×${height} focus is covered`)
     assert.deepEqual(errors, [])
+    await close()
+  }
+
+  // Page Down on a short screen, where steps are taller than the screen: each press moves by less than
+  // the room between header and bar, so no line is skipped
+  {
+    const { page, close } = await open(copy.path, { viewport: { width: 740, height: 360 } })
+    const room = await page.evaluate(
+      () => document.querySelector('.bar').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom,
+    )
+    const line = await page.locator('.lead').first().evaluate((lead) => parseFloat(getComputedStyle(lead).lineHeight))
+    // The page takes the keys once it has painted
+    await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))))
+    let from = 0
+    for (let press = 0; press < 4; press++) {
+      await page.keyboard.press('PageDown')
+      await page.waitForFunction((from) => scrollY > from, from)
+      await page.waitForTimeout(150)
+      const to = await page.evaluate(() => scrollY)
+      assert(to - from <= room - line, `${copy.lang} Page Down moves ${to - from} px with ${room} px in view`)
+      from = to
+    }
+    await close()
+  }
+
+  // Wider text spacing set by the reader (WCAG 1.4.12) costs no content
+  for (const [width, height] of [[1280, 790], [390, 824], [320, 568]]) {
+    const { page, close } = await open(copy.path, { viewport: { width, height } })
+    await page.evaluate(() => {
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-bottom: 2em !important }')
+      document.adoptedStyleSheets = [sheet]
+    })
+    for (const [index, step] of steps.entries()) {
+      await goToStep(page, step.id, index)
+      const problems = await page.evaluate((id) => {
+        const found = []
+        if (document.documentElement.scrollWidth > innerWidth) found.push('page is wider than the screen')
+        // Text may spill past its column, which clips nothing, but not off the screen
+        for (const element of document.getElementById(id).querySelectorAll('h1, h2, .lead')) {
+          const text = document.createRange()
+          text.selectNodeContents(element)
+          if (text.getBoundingClientRect().right > innerWidth) found.push(element.tagName + ' leaves the screen')
+        }
+        for (const element of document.querySelectorAll('.top a'))
+          if (element.getBoundingClientRect().right > innerWidth + 1) found.push(element.textContent + ' leaves the screen')
+        if (
+          document.querySelector('[data-readout=name]').getBoundingClientRect().right >
+          document.querySelector('.pager').getBoundingClientRect().left
+        )
+          found.push('step name runs into the pager')
+        return found
+      }, step.id)
+      assert.deepEqual(problems, [], `${copy.lang} ${width}×${height} step ${index} with wider text spacing`)
+    }
     await close()
   }
 

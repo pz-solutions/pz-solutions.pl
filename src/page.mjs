@@ -83,7 +83,7 @@ ${html}
 </section>`
 // The eyebrow is part of the heading, so each heading names its subject in full; read aloud, a colon sets it apart.
 const heading = (level, id, eyebrow, html) =>
-  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow">${escape(eyebrow)}</span><span class="unseen">: </span>` : ''}${html}</h${level}>`
+  `<h${level} id="${id}-title">${eyebrow ? `<span class="eyebrow">${escape(eyebrow)}<span class="unseen">: </span></span>` : ''}${html}</h${level}>`
 const onward = (target, label, extra = '') =>
   `<p class="actions${extra}"><a class="button" href="#${target.id}">${escape(label)}${icon('down')}</a></p>`
 
@@ -95,7 +95,7 @@ ${onward(next, action)}`
 }
 
 function service(entry, index, next) {
-  return `${heading(2, entry.id, entry.stage, `<span class="count" aria-hidden="true">${number(index + 1)}</span>\u00a0${escape(entry.title)}`)}
+  return `${heading(2, entry.id, entry.stage, `<span class="count" aria-hidden="true">${number(index + 1)}</span> ${escape(entry.title)}`)}
 <p class="lead">${prose(entry.body)}</p>
 ${onward(next, label(next), ' next')}`
 }

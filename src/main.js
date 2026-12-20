@@ -98,7 +98,10 @@ document.addEventListener('click', (event) => {
     target.scrollIntoView()
     history.replaceState(null, '', '#' + target.id)
     // Focus stays on the pager, so a screen reader hears where the page went.
-    readout('announce').textContent = target.dataset.name
+    // Emptied first, so a move to the step announced last time is heard again.
+    const announce = readout('announce')
+    announce.textContent = ''
+    requestAnimationFrame(() => (announce.textContent = target.dataset.name))
   }
   const tracked = event.target.closest('[data-track]')
   if (tracked) capture(tracked.dataset.track + '_click')
