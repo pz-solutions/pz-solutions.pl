@@ -1,33 +1,23 @@
 {
   "name": "pz-solutions.pl",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint ."
+  "type": "module",
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "@uidotdev/usehooks": "^2.4.1",
-    "next": "16.1.1",
-    "posthog-js": "^1.234.9",
-    "posthog-node": "^4.11.1",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "sharp": "^0.33.5"
+  "scripts": {
+    "build": "node --env-file-if-exists=.env.local scripts/build.mjs",
+    "images": "node scripts/images.mjs",
+    "test": "POSTHOG_KEY=phc_test POSTHOG_HOST=https://analytics.invalid node scripts/build.mjs && html-validate dist/index.html dist/en/index.html dist/404.html && node tests/site.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.13.11",
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
-    "eslint": "^9.23.0",
-    "eslint-config-next": "16.1.1",
-    "sass": "^1.105.2",
-    "typescript": "^5.8.2"
-  },
-  "overrides": {
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3"
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "axe-core": "^4.10.0",
+    "esbuild": "^0.28.2",
+    "html-validate": "^9.0.0",
+    "playwright": "^1.66.0"
   }
 }
