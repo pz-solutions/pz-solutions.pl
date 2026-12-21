@@ -20,6 +20,8 @@ export default {
     cvUrl: 'https://piotr.zabowka.pl/en/',
     address: ['Górczewska 224/417', '01-460 Warsaw, Poland'],
     taxId: 'Tax ID (NIP)',
+    privacy: 'Privacy',
+    privacyUrl: '/en/privacy/',
     notFound: ['Page not found', 'Back to the home page'],
   },
   intro: {

@@ -10,6 +10,8 @@ Pliki `.exe` w `public/` są przechowywane w Git LFS. Przed budowaniem pobierz j
 
 Analityka wysyła zdarzenia bezpośrednio do `https://eu.i.posthog.com`, bez biblioteki PostHog i bez proxy. Ten adres jest dopisywany do `connect-src` w nagłówku Content-Security-Policy podczas budowania.
 
+Polityka prywatności (`src/content/privacy.mjs`) obiecuje, że PostHog nie zapisuje adresów IP, a zdarzenia są przechowywane 12 miesięcy. Projekt PostHog tej strony musi mieć więc włączone **Discard client IP data** oraz okres przechowywania zdarzeń **1 rok** (Settings → Project → Product analytics → Events retention). Przy zmianie projektu, dostawcy lub wysyłanych danych zaktualizuj politykę.
+
 ## Dane dostępowe
 
 - Konto Cloudflare: `cf2d00ad00340e758a5bc656c5479868`.

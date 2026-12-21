@@ -107,7 +107,7 @@ function contact(copy) {
 <p class="lead">${prose(body)}</p>
 <p class="actions"><a class="button" href="mailto:${company.email}" data-track="email">${company.email}${icon('out')}</a>
 <a class="more" href="${ui.cvUrl}" data-track="cv">${escape(ui.cv)}${icon('out')}</a></p>
-<address>${company.name} ${company.founder}<br>${ui.address.map(escape).join(', ')}<br>${escape(ui.taxId)} ${company.taxId} · <a href="${company.github}">GitHub</a></address>`
+<address>${company.name} ${company.founder}<br>${ui.address.map(escape).join(', ')}<br>${escape(ui.taxId)} ${company.taxId} · <a href="${company.github}">GitHub</a> · <a href="${ui.privacyUrl}">${escape(ui.privacy)}</a></address>`
 }
 
 export function page(copy, other, assets) {
@@ -154,6 +154,64 @@ ${sections.join('\n')}
 </nav>
 <p class="unseen" role="status" data-readout="announce"></p>
 </footer>
+</body>
+</html>
+`
+}
+
+/** The privacy notice: a plain document with the analytics choice. */
+export function privacy(notice, other, assets) {
+  const url = company.origin + notice.path
+  const paragraph = (item) => {
+    if (Array.isArray(item)) return `<ul>${item.map((entry) => `<li>${prose(entry)}</li>`).join('')}</ul>`
+    if (item !== 'choice') return `<p>${item.replace(/(?<=^|\s)([aiouwzAIOUWZ]) /g, '$1\u00a0')}</p>`
+    const { choice } = notice
+    const data = ['on', 'off', 'signalled', 'failed', 'enable', 'disable']
+      .map((key) => `data-${key}="${escape(choice[key])}"`)
+      .join(' ')
+    return `<div class="choice" data-choice ${data}>
+<p data-choice-state role="status"></p>
+<button type="button" class="button" hidden></button>
+<noscript><p>${escape(choice.noscript)}</p></noscript>
+</div>`
+  }
+  const sections = notice.sections
+    .map(([title, ...items], index) => {
+      const id = 'section-' + (index + 1)
+      return `<section aria-labelledby="${id}">
+<h2 id="${id}">${escape(title)}</h2>
+${items.map(paragraph).join('\n')}
+</section>`
+    })
+    .join('\n')
+  return `<!DOCTYPE html>
+<html lang="${notice.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(notice.title)}</title>
+<meta name="description" content="${escape(notice.description)}">
+<meta name="theme-color" content="#f1f6f3">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="${notice.lang}" href="${url}">
+<link rel="alternate" hreflang="${other.lang}" href="${company.origin}${other.path}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="${assets.css}">
+<script type="module" src="${assets.privacy}"></script>
+</head>
+<body class="plain notice">
+<header>
+<a class="brand" href="${notice.home}" aria-label="${escape(notice.homeLabel)}">${assets.logo}</a>
+<a class="language" href="${other.path}" lang="${other.lang}" hreflang="${other.lang}">${escape(other.heading)}</a>
+</header>
+<main>
+<h1>${escape(notice.heading)}</h1>
+<p class="updated">${escape(notice.updated)}</p>
+${sections}
+<p class="home"><a href="${notice.home}">${escape(notice.back)}</a></p>
+</main>
 </body>
 </html>
 `

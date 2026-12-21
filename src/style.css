@@ -888,3 +888,96 @@ address a {
   margin: 0;
   font-size: 1.125rem;
 }
+
+/* Privacy policy: a document to read, so lines stay short and the page scrolls normally. */
+
+.notice header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem var(--gutter) 0;
+  box-sizing: content-box;
+}
+
+.notice .language {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.plain.notice main {
+  display: block;
+  max-width: 44rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter) 4rem;
+  box-sizing: content-box;
+}
+
+.notice h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.notice h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.plain.notice p,
+.notice ul {
+  margin: 0 0 0.9rem;
+  font: 400 1.0625rem / 1.6 'DM Sans', system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.notice ul {
+  padding-left: 1.25rem;
+}
+
+.plain.notice .updated {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font: 400 0.875rem / 1.6 var(--mono);
+}
+
+.notice .choice {
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.plain.notice .choice p {
+  font-weight: 600;
+}
+
+.plain.notice .home {
+  margin-top: 3rem;
+}
+
+/* .button sets a display of its own, which would override the hidden attribute. */
+.choice [hidden] {
+  display: none;
+}
+
+.notice .choice button {
+  border: 0;
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.nobr {
+  white-space: nowrap;
+}

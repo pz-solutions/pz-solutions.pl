@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import pl from '../src/content/pl.mjs'
 import en from '../src/content/en.mjs'
 import { company } from '../src/company.mjs'
+import privacyNotice from '../src/content/privacy.mjs'
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const shots = 'test-results'
@@ -421,6 +422,45 @@ for (const [copy, other] of [
   await accessibility(page, '404')
   assert.deepEqual(errors, [])
   await close()
+}
+
+// Privacy policy: linked from the contact details, sends no analytics, and its choice switches analytics off
+for (const [copy, notice] of [
+  [pl, privacyNotice.pl],
+  [en, privacyNotice.en],
+]) {
+  const home = await open(copy.path)
+  assert.equal(await home.page.locator(`address a[href="${notice.path}"]`).count(), 1, copy.lang + ' links the privacy policy')
+  await home.close()
+  const { page, errors, events, close } = await open(notice.path)
+  assert.equal(await page.locator('h1').textContent(), notice.heading)
+  const state = page.locator('[data-choice-state]')
+  const button = page.locator('[data-choice] button')
+  assert.equal(await state.textContent(), notice.choice.on)
+  await accessibility(page, notice.lang + ' privacy')
+  await button.click()
+  assert.equal(await state.textContent(), notice.choice.off)
+  assert.equal(await button.textContent(), notice.choice.enable)
+  await page.goto(company.origin + copy.path)
+  await page.locator('.top a[data-track=language]').evaluate((a) => {
+    a.addEventListener('click', (event) => event.preventDefault())
+    a.click()
+  })
+  await page.waitForTimeout(100)
+  assert.deepEqual(events, [], 'no analytics after opting out')
+  await page.goto(company.origin + notice.path)
+  await page.locator('[data-choice] button').click()
+  assert.equal(await page.locator('[data-choice-state]').textContent(), notice.choice.on)
+  await page.goto(company.origin + copy.path)
+  for (let wait = 0; !events.length && wait < 40; wait++) await page.waitForTimeout(50)
+  assert.deepEqual(events.map((event) => event.event), ['$pageview'], 'analytics resume after opting back in')
+  assert.deepEqual(errors, [])
+  await close()
+
+  const signal = await open(notice.path, {}, () => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
+  assert.equal(await signal.page.locator('[data-choice-state]').textContent(), notice.choice.signalled)
+  assert.equal(await signal.page.locator('[data-choice] button').isHidden(), true)
+  await signal.close()
 }
 
 await browser.close()

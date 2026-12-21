@@ -20,6 +20,8 @@ export default {
     cvUrl: 'https://piotr.zabowka.pl/',
     address: ['ul. Górczewska 224 m. 417', '01-460 Warszawa'],
     taxId: 'NIP',
+    privacy: 'Prywatność',
+    privacyUrl: '/prywatnosc/',
     notFound: ['Nie ma takiej strony', 'Wróć na stronę główną'],
   },
   intro: {
