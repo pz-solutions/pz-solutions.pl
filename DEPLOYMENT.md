@@ -10,7 +10,7 @@ Pliki `.exe` w `public/` są przechowywane w Git LFS. Przed budowaniem pobierz j
 
 Analityka wysyła zdarzenia bezpośrednio do `https://eu.i.posthog.com`, bez biblioteki PostHog i bez proxy. Ten adres jest dopisywany do `connect-src` w nagłówku Content-Security-Policy podczas budowania.
 
-Polityka prywatności (`src/content/privacy.mjs`) obiecuje, że PostHog nie zapisuje adresów IP, a zdarzenia są przechowywane 12 miesięcy. Projekt PostHog tej strony musi mieć więc włączone **Discard client IP data** oraz okres przechowywania zdarzeń **1 rok** (Settings → Project → Product analytics → Events retention). Przy zmianie projektu, dostawcy lub wysyłanych danych zaktualizuj politykę.
+Polityka prywatności (`src/content/privacy.mjs`) obiecuje, że PostHog nie zapisuje adresów IP, a zdarzenia są przechowywane 12 miesięcy. Projekt PostHog tej strony („pz-solutions.pl”, id 411007, organizacja „PZ Solutions”, chmura EU) musi mieć więc włączone **Discard client IP data** oraz okres przechowywania zdarzeń **1 rok** (Settings → Project → Product analytics → Events retention). Przy zmianie projektu, dostawcy lub wysyłanych danych zaktualizuj politykę.
 
 ## Dane dostępowe
 
@@ -19,7 +19,7 @@ Polityka prywatności (`src/content/privacy.mjs`) obiecuje, że PostHog nie zapi
 - Token: `CLOUDFLARE_PAGES_API_TOKEN` w projekcie Infisical `infra`, środowisko `prod`, folder `/terraform`.
 - Przy uruchamianiu Wrangler ten token musi trafić do zmiennej `CLOUDFLARE_API_TOKEN`.
 - `CLOUDFLARE_ACCOUNT_ID` jest zapisany obok tokenu w Infisical.
-- Build produkcyjny wymaga zmiennej `POSTHOG_KEY` z publicznym kluczem dotychczasowego projektu PostHog. Klucz jest wbudowywany w pliki przeglądarki; nie zastępuj go prywatnym kluczem API PostHog. W GitHub Actions jego wartość pochodzi ze zmiennej repo `NEXT_PUBLIC_POSTHOG_KEY`, która zachowała nazwę z poprzedniej wersji strony.
+- Build produkcyjny wymaga zmiennej `POSTHOG_KEY` z publicznym kluczem projektu PostHog „pz-solutions.pl”. Klucz jest wbudowywany w pliki przeglądarki; nie zastępuj go prywatnym kluczem API PostHog. W GitHub Actions jego wartość pochodzi ze zmiennej repo `NEXT_PUBLIC_POSTHOG_KEY`, która zachowała nazwę z poprzedniej wersji strony.
 - Token Cloudflare ma uprawnienie Account → Cloudflare Pages → Edit ograniczone do właściwego konta. Nie potrzebuje praw do DNS.
 
 Nie zapisuj tokenu w repo ani w komendzie przekazywanej jako argument. Użyj Infisical albo sekretów CI.
