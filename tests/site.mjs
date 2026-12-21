@@ -155,7 +155,30 @@ for (const [copy, other] of [
       await smooth.page.locator('[data-pager=next]').click()
       await smooth.page.locator('[data-pager=next]').click()
       await smooth.page.waitForFunction(() => document.querySelector('[data-readout=count]').textContent.startsWith('03'))
+      // ... from the keyboard too
+      await smooth.page.keyboard.press('Enter')
+      await smooth.page.keyboard.press('Enter')
+      await smooth.page.waitForFunction(() => document.querySelector('[data-readout=count]').textContent.startsWith('05'))
       await smooth.close()
+    }
+
+    // Three quick Page Down presses during a smooth scroll move three pages; Space on a focused link pages too
+    {
+      const smooth = await open(copy.path, { reducedMotion: 'no-preference' })
+      await smooth.page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))))
+      const reading = await smooth.page.evaluate(
+        () => document.querySelector('.bar').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom,
+      )
+      for (let press = 0; press < 3; press++) await smooth.page.keyboard.press('PageDown')
+      await smooth.page.waitForFunction((least) => scrollY >= least, 3 * (reading - 100))
+      await smooth.close()
+      const still = await open(copy.path)
+      await still.page.locator('.brand').focus()
+      await still.page.keyboard.press(' ')
+      await still.page.waitForFunction(() => scrollY > 0)
+      const moved = await still.page.evaluate(() => scrollY)
+      assert(moved <= reading - 24, `${copy.lang} Space on a link moves ${moved} px with ${reading} px in view`)
+      await still.close()
     }
 
     // The pager still works after scrolling away by hand from the step named in the address

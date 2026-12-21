@@ -93,6 +93,7 @@ function show(index) {
 let queued = false
 function update() {
   queued = false
+  if (paging !== null && Math.abs(scrollY - paging) < 1) paging = null
   const { current, position } = locate()
   show(current)
   poseModel(reducedMotion.matches ? current : position)
@@ -108,8 +109,18 @@ addEventListener('resize', schedule)
 reducedMotion.addEventListener('change', schedule)
 update()
 
-// A scroll the reader takes over ends the pager's move; not every browser reports the end of a scroll.
-for (const type of ['scrollend', 'wheel', 'touchmove', 'keydown']) addEventListener(type, () => (heading = null), { passive: true })
+// A scroll the reader takes over ends a move the page started; not every browser reports the end of a scroll.
+// Keys that operate the pager are part of its move.
+let paging = null
+for (const type of ['scrollend', 'wheel', 'touchmove', 'keydown'])
+  addEventListener(
+    type,
+    (event) => {
+      if (type !== 'keydown') paging = null
+      if (!event.target.closest?.('[data-pager]')) heading = null
+    },
+    { passive: true },
+  )
 
 // Page Down, Page Up and Space move by the room left for copy, less an overlap. Browsers page by the whole
 // window, and not all of them take the fixed header, bar and model off it.
@@ -117,12 +128,17 @@ addEventListener('keydown', (event) => {
   const down = event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey)
   const up = event.key === 'PageUp' || (event.key === ' ' && event.shiftKey)
   if ((!down && !up) || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-  // Space on a control presses it.
-  if (event.key === ' ' && event.target.closest?.('a, button, input, select, textarea, summary, [contenteditable]')) return
+  // Space on a control presses it; on a link it scrolls.
+  if (event.key === ' ' && event.target.closest?.('button, input, select, textarea, summary, [contenteditable]')) return
   const { ceiling, floor } = room()
   const height = floor - ceiling
+  if (height <= 0) return
   event.preventDefault()
-  scrollBy({ top: (down ? 1 : -1) * Math.max(height / 2, height - Math.max(48, height / 8)) })
+  // Counted on from where a running scroll is going, so quick or held presses each move a full page.
+  const step = (down ? 1 : -1) * Math.max(height / 2, height - Math.max(48, height / 8))
+  const end = document.documentElement.scrollHeight - innerHeight
+  paging = Math.min(end, Math.max(0, (paging ?? scrollY) + step))
+  scrollTo({ top: paging })
 })
 
 document.addEventListener('click', (event) => {
@@ -134,6 +150,7 @@ document.addEventListener('click', (event) => {
       : document.getElementById(turn.value))
   if (target) {
     heading = target
+    paging = null
     // Not location.hash: assigning the hash it already has would not scroll.
     target.scrollIntoView()
     history.replaceState(null, '', '#' + target.id)

@@ -489,7 +489,7 @@ address a {
   height: 0.55em;
   border-radius: 1em;
   background: currentColor;
-  opacity: 0.5;
+  opacity: 0.55;
   rotate: var(--lean);
   transition:
     height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -499,7 +499,7 @@ address a {
 
 .beat .near {
   height: 1.05em;
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 .beat .on {
@@ -839,7 +839,8 @@ address a {
     border: 1px solid;
   }
 
-  .beat span {
+  .beat span,
+  .beat .near {
     opacity: 1;
   }
 
