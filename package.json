@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node --env-file-if-exists=.env.local scripts/build.mjs",
     "images": "node scripts/images.mjs",
-    "test": "POSTHOG_KEY=phc_test POSTHOG_HOST=https://analytics.invalid node scripts/build.mjs && html-validate dist/index.html dist/en/index.html dist/404.html && node tests/site.mjs"
+    "test": "POSTHOG_KEY=phc_test POSTHOG_HOST=https://analytics.invalid node scripts/build.mjs && html-validate dist/index.html dist/en/index.html dist/404.html dist/prywatnosc/index.html dist/en/privacy/index.html && node tests/site.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

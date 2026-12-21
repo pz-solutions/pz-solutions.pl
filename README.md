@@ -28,11 +28,11 @@ Serve `dist/` from the root of a static host. `npm test` rebuilds `dist/` with a
 
 ## Tests
 
-`npm test` validates the HTML, then opens the built pages in Chromium in both languages. It opens them at a range of screen sizes, from a wide desktop to a small phone, including the desktop at 200% and 400% zoom. It checks metadata and structured data, navigation by service links and pager, layout at every step, that no focused control is covered by the fixed header, bar or model, wider text spacing, Page Down on desktop, short and portrait screens, quick presses of the pager and the paging keys, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics.
+`npm test` validates the HTML, then opens the built pages in Chromium in both languages. It opens them at a range of screen sizes, from a wide desktop to a small phone, including the desktop at 200% and 400% zoom. It checks metadata and structured data, navigation by service links and pager, layout at every step, that no focused control is covered by the fixed header, bar or model, wider text spacing, Page Down on desktop, short and portrait screens, quick presses of the pager and the paging keys, automated WCAG 2.2 AA rules (axe), the page without JavaScript, reduced motion and analytics. It also checks the privacy policy in both languages, including its switch that turns analytics off.
 
 ## Analytics
 
-Analytics are optional. With `POSTHOG_KEY` set to the project's public client token at build time (in an ignored `.env.local` or the CI environment), the production domain (with or without `www`) reports page views and clicks on the email, CV and language links to PostHog. `POSTHOG_HOST` overrides the default EU ingestion host. A random identifier lasts for one page load. The site uses no cookies, persistent identifiers or session recordings, and respects Do Not Track and Global Privacy Control.
+Analytics are optional. With `POSTHOG_KEY` set to the project's public client token at build time (in an ignored `.env.local` or the CI environment), the production domain (with or without `www`) reports page views and clicks on the email, CV and language links to PostHog. `POSTHOG_HOST` overrides the default EU ingestion host. A random identifier lasts for one page load. The site uses no cookies, persistent identifiers or session recordings, and respects Do Not Track and Global Privacy Control. Visitors can also turn analytics off on the privacy policy page (`/prywatnosc/`, `/en/privacy/`), which keeps that choice in `localStorage` and sends no events itself. The policy's text is in `src/content/privacy.mjs`: update it, and its date, whenever the data the site sends or its providers change.
 
 ## Deployment
 

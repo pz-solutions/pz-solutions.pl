@@ -4,7 +4,8 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import pl from '../src/content/pl.mjs'
 import en from '../src/content/en.mjs'
 import { company } from '../src/company.mjs'
-import { notFound, page, sitemap } from '../src/page.mjs'
+import privacyNotice from '../src/content/privacy.mjs'
+import { notFound, page, privacy, sitemap } from '../src/page.mjs'
 
 const out = 'dist'
 const read = (file) => readFileSync(file, 'utf8')
@@ -59,16 +60,19 @@ if (POSTHOG_KEY) {
 }
 
 const css = (await transform(fonts + read('src/style.css'), { loader: 'css', minify: true })).code
-const bundle = await build({
-  entryPoints: ['src/main.js'],
+const options = {
   bundle: true,
   format: 'esm',
   minify: true,
   write: false,
   target: 'es2023',
   define: { ANALYTICS: JSON.stringify(analytics) },
-})
+}
+const bundle = await build({ ...options, entryPoints: ['src/main.js'] })
 const js = bundle.outputFiles[0].text
+const privacyJs = (
+  await build({ ...options, entryPoints: ['src/privacy.js'] })
+).outputFiles[0].text
 // Inline, the logo is decoration inside a labelled link and takes its size from CSS.
 const viewBox = read('src/brand/logo.svg').match(/<svg[^>]* viewBox="([^"]+)"/)?.[1]
 if (!viewBox) throw Error('src/brand/logo.svg needs a viewBox')
@@ -80,11 +84,13 @@ const assets = {
   css: '/static/' + fingerprint(css) + '.css',
   noscript: '/static/' + fingerprint(noscript) + '-noscript.css',
   js: '/static/' + fingerprint(js) + '.js',
+  privacy: '/static/' + fingerprint(privacyJs) + '-privacy.js',
   logo,
 }
 write(assets.css, css)
 write(assets.noscript, noscript)
 write(assets.js, js)
+write(assets.privacy, privacyJs)
 write('licenses.txt', licenses)
 write('logo.svg', read('src/brand/logo.svg'))
 write('favicon.svg', read('src/brand/mark.svg'))
@@ -101,5 +107,12 @@ for (const [copy, other] of [
   const preload = [fontUrls['Outfit latin'], fontUrls['DM Sans latin'], fontUrls['IBM Plex Mono latin']]
   if (copy.lang === 'pl') preload.push(fontUrls['Outfit latin-ext'], fontUrls['DM Sans latin-ext'], fontUrls['IBM Plex Mono latin-ext'])
   write((copy.path + 'index.html').slice(1), page(copy, other, { ...assets, preload }))
+}
+for (const [notice, other, copy] of [
+  [privacyNotice.pl, privacyNotice.en, pl],
+  [privacyNotice.en, privacyNotice.pl, en],
+]) {
+  mkdirSync(out + notice.path, { recursive: true })
+  write(notice.path.slice(1) + 'index.html', privacy({ ...notice, home: copy.path, homeLabel: copy.ui.home }, other, assets))
 }
 console.log('Built', out, 'with analytics', analytics ? 'sent to ' + analytics.host : 'disabled')

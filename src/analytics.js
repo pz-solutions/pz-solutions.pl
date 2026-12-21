@@ -1,10 +1,29 @@
-// One random id per page load. No cookies, persistent storage, recordings or automatic capture.
+// One random id per page load. No cookies, recordings or automatic capture; nothing is stored for analytics.
+const choice = 'analytics'
+
+/** The browser asks every site not to track: Global Privacy Control or Do Not Track. */
+export const signalled = () => navigator.doNotTrack === '1' || Boolean(navigator.globalPrivacyControl)
+
+/** The visitor switched analytics off on the privacy page. Kept only because they asked for it. */
+export function optedOut() {
+  try {
+    return localStorage.getItem(choice) === 'off'
+  } catch {
+    return false
+  }
+}
+
+/** Returns whether the choice was saved; a browser may refuse storage. */
+export function setOptedOut(off) {
+  try {
+    if (off) localStorage.setItem(choice, 'off')
+    else localStorage.removeItem(choice)
+  } catch {}
+  return optedOut() === off
+}
+
 const enabled =
-  ANALYTICS &&
-  ANALYTICS.origins.includes(location.origin) &&
-  navigator.doNotTrack !== '1' &&
-  !navigator.globalPrivacyControl &&
-  crypto.randomUUID
+  ANALYTICS && ANALYTICS.origins.includes(location.origin) && !signalled() && !optedOut() && crypto.randomUUID
 const visit = enabled && crypto.randomUUID()
 
 export function capture(event, properties = {}) {
